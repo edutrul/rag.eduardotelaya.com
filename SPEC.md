@@ -40,6 +40,11 @@ the posts it was given.
 }
 ```
 
+`POST /evaluated-rag` adds a judge to Traditional RAG. It also returns the verdict (`approved`,
+`retry` or `insufficient_evidence`), its feedback and the number of corrections, up to three.
+An answer that is never approved is replaced by a "not covered" message. The judge uses the
+same model as the writer, so it is a separate check but not a fully independent one.
+
 `GET /search?q=...&strategy=semantic|lexical` returns the matching chunks. Semantic results
 include cosine distance and cosine similarity. Chunks below 0.4 similarity are left out.
 

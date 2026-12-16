@@ -38,17 +38,17 @@ def retrieve(state: RagState) -> RagState:
     return {"chunks": search_blogs(state["question"])}
 
 
-def generate(state: RagState) -> RagState:
+def generate(state: RagState, feedback: str = "") -> RagState:
     # Without sources the model would answer from memory, so do not ask it.
     if not state["chunks"]:
         return {"answer": NOT_COVERED}
-    sources = format_sources(state["chunks"])
-    response = llm.invoke(
-        [
-            ("system", SYSTEM_PROMPT),
-            ("human", f"Sources:\n{sources}\n\nQuestion: {state['question']}"),
-        ]
-    )
+    request = f"Sources:\n{format_sources(state['chunks'])}\n\nQuestion: {state['question']}"
+    if feedback:
+        request += (
+            f"\n\nYour previous answer was rejected:\n{state['answer']}\n\n"
+            f"Reviewer feedback: {feedback}\n\nWrite a corrected answer to the question."
+        )
+    response = llm.invoke([("system", SYSTEM_PROMPT), ("human", request)])
     return {"answer": response.text}
 
 

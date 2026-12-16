@@ -73,7 +73,7 @@ button { cursor: pointer; }
 
 .details { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
 .details h2 { margin: 0; font-size: 0.875rem; color: var(--muted); }
-.details ol { margin: 0.25rem 0 0; padding-left: 1.5rem; font-size: 0.95rem; }
+.details :is(ol, ul) { margin: 0.25rem 0 0; padding-left: 1.5rem; font-size: 0.95rem; }
 
 form {
   position: sticky;
@@ -83,7 +83,7 @@ form {
   background: #fff;
 }
 
-fieldset { display: flex; gap: 0.5rem; margin: 0 0 0.75rem; padding: 0; border: 0; }
+fieldset { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.75rem; padding: 0; border: 0; }
 legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 fieldset input { position: absolute; opacity: 0; }
 fieldset span {

@@ -8,6 +8,8 @@ const TEXT = {
     working: "Buscando y respondiendo…",
     sources: "Artículos",
     searches: "Búsquedas",
+    evaluation: "Evaluación",
+    regenerations: "Correcciones",
     error: "No se pudo obtener una respuesta. Inténtalo de nuevo.",
     examples: [
       "¿Cómo configuro Apache Solr con DDEV?",
@@ -24,6 +26,8 @@ const TEXT = {
     working: "Searching and answering…",
     sources: "Posts",
     searches: "Searches",
+    evaluation: "Evaluation",
+    regenerations: "Corrections",
     error: "Could not get an answer. Please try again.",
     examples: [
       "How do I set up Apache Solr with DDEV?",
@@ -59,9 +63,9 @@ function renderMarkdown(markdown) {
   return node;
 }
 
-function renderList(title, items) {
+function renderList(title, items, listTag = "ol") {
   const section = element("section", "details");
-  const list = element("ol", "");
+  const list = element(listTag, "");
   list.append(...items);
   section.append(element("h2", "", title), list);
   return section;
@@ -77,12 +81,20 @@ function renderReference({ title, url }) {
   return item;
 }
 
-function renderAnswer(card, label, seconds, { answer, references, searches }) {
+function renderAnswer(card, label, seconds, result) {
+  const { answer, references, searches, evaluation, regenerations } = result;
   card.replaceChildren(element("p", "meta", `${label} · ${seconds} s`), renderMarkdown(answer));
   if (references.length) {
     card.append(renderList(TEXT.sources, references.map(renderReference)));
   }
   card.append(renderList(TEXT.searches, searches.map((query) => element("li", "", query))));
+  if (evaluation) {
+    const verdict = [
+      `${evaluation.status}: ${evaluation.feedback}`,
+      `${TEXT.regenerations}: ${regenerations}`,
+    ];
+    card.append(renderList(TEXT.evaluation, verdict.map((line) => element("li", "", line)), "ul"));
+  }
 }
 
 async function ask(question) {
