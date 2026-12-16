@@ -15,8 +15,16 @@ ollama pull qwen3:8b
 ollama pull qwen3-embedding:0.6b
 cp env.template .env        # then add your LangSmith API key (optional)
 docker compose up -d --wait
+
+# Export the published posts from the blog repository, then load them
+mkdir -p data
+git -C ../eduardotelaya.com archive origin/main _posts | tar -x -C data
+uv run python -m app.ingest data/_posts
+
 uv run uvicorn app.main:app --reload
 ```
+
+Run the export and ingest commands again whenever the blog changes.
 
 Check that everything is ready at http://localhost:8000/health.
 
