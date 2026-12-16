@@ -1,0 +1,32 @@
+[project]
+name = "rag-eduardotelaya"
+version = "0.1.0"
+description = "Traditional and Agentic RAG over eduardotelaya.com blog posts"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "httpx",
+    "langchain",
+    "langchain-ollama",
+    "langgraph",
+    "langsmith",
+    "pgvector",
+    "psycopg[binary]",
+    "pydantic",
+    "python-dotenv",
+    "pyyaml",
+]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
