@@ -17,7 +17,8 @@ from app.rag import NOT_COVERED, RagState, generate, retrieve
 MAX_REGENERATIONS = 3
 
 JUDGE_PROMPT = """You review answers written by another assistant. The answer may only use facts
-from the sources. You do not answer the question yourself.
+from the sources. You do not answer the question yourself. Eduardo Telaya wrote every source, so
+"I" in a source means Eduardo.
 
 First write the feedback: one or two full sentences that name the claims the sources support, and
 any claim that is unsupported, missing or wrong. Never write only the status.
