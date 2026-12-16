@@ -35,6 +35,16 @@ uv run pytest
 uv run ruff check .
 ```
 
+## Evaluate
+
+```bash
+uv run python -W ignore -m evals.run
+```
+
+This runs Traditional RAG, Agentic RAG and the router on the same 12 questions and saves the
+results in LangSmith. It needs `LANGSMITH_API_KEY`. The `faithful` score comes from Qwen judging
+its own answers, so use it to compare versions and not as an absolute grade.
+
 ## Deploy
 
 `compose.prod.yaml` runs the app and its database behind Caddy. Ollama must run on a machine that
