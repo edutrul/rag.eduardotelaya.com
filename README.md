@@ -37,12 +37,11 @@ uv run ruff check .
 
 ## Deploy
 
-The online demo runs `compose.prod.yaml` behind Caddy, with a smaller model. It needs a
-`prod.env` file with `POSTGRES_PASSWORD`, `BLOG_POSTS_DIR` and, for tracing, `LANGSMITH_API_KEY`.
+`compose.prod.yaml` runs the app and its database behind Caddy. Ollama must run on a machine that
+can serve the models at a usable speed. Create `prod.env` with `POSTGRES_PASSWORD`,
+`BLOG_POSTS_DIR`, `OLLAMA_URL` and, for tracing, `LANGSMITH_API_KEY`.
 
 ```bash
 docker compose --env-file prod.env -f compose.prod.yaml up -d --build
-docker compose --env-file prod.env -f compose.prod.yaml exec ollama ollama pull qwen3:1.7b
-docker compose --env-file prod.env -f compose.prod.yaml exec ollama ollama pull qwen3-embedding:0.6b
 docker compose --env-file prod.env -f compose.prod.yaml exec app python -m app.ingest /posts
 ```
