@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="__UI_LANGUAGE__">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAG · Eduardo Telaya</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1 data-text="title"></h1>
+    <p data-text="subtitle"></p>
+  </header>
+
+  <main id="conversation" aria-live="polite">
+    <div id="examples"></div>
+  </main>
+
+  <form id="form">
+    <fieldset>
+      <legend data-text="mode"></legend>
+      <label><input type="radio" name="mode" value="/rag" checked><span>Traditional RAG</span></label>
+      <label><input type="radio" name="mode" value="/agentic-rag"><span>Agentic RAG</span></label>
+    </fieldset>
+    <div class="ask">
+      <input id="question" type="text" minlength="2" maxlength="500" required autocomplete="off">
+      <button type="submit" data-text="ask"></button>
+    </div>
+  </form>
+
+  <script src="/static/vendor/marked.umd.js"></script>
+  <script src="/static/vendor/purify.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

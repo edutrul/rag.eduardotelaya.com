@@ -1,0 +1,115 @@
+:root {
+  --text: #1a1a1a;
+  --muted: #666;
+  --line: #e4e4e4;
+  --soft: #f6f6f6;
+  --accent: #0b57d0;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+  background: #fff;
+  color: var(--text);
+  font: 1.0625rem/1.6 system-ui, sans-serif;
+}
+
+header { padding: 2.5rem 0 1.5rem; }
+h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; }
+header p { margin: 0.35rem 0 0; color: var(--muted); }
+
+main { flex: 1; padding-bottom: 2rem; }
+
+a { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+#examples { display: grid; gap: 0.6rem; }
+.example {
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: #fff;
+  color: var(--text);
+  text-align: left;
+}
+.example:hover { background: var(--soft); }
+
+.question {
+  width: fit-content;
+  max-width: 85%;
+  margin: 2rem 0 1rem auto;
+  padding: 0.6rem 1rem;
+  border-radius: 1rem;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+  scroll-margin-top: 1rem;
+}
+
+.answer { overflow-wrap: anywhere; }
+.meta { margin: 0; color: var(--muted); font-size: 0.875rem; }
+.answer-text h1, .answer-text h2, .answer-text h3 { font-size: 1.15rem; line-height: 1.3; }
+.answer-text pre {
+  overflow-x: auto;
+  padding: 0.8rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--soft);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.answer-text :not(pre) > code {
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.25rem;
+  background: var(--soft);
+  font-size: 0.9em;
+}
+
+.details { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+.details h2 { margin: 0; font-size: 0.875rem; color: var(--muted); }
+.details ol { margin: 0.25rem 0 0; padding-left: 1.5rem; font-size: 0.95rem; }
+
+form {
+  position: sticky;
+  bottom: 0;
+  padding: 0.75rem 0 1.25rem;
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+
+fieldset { display: flex; gap: 0.5rem; margin: 0 0 0.75rem; padding: 0; border: 0; }
+legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+fieldset input { position: absolute; opacity: 0; }
+fieldset span {
+  display: block;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+fieldset input:checked + span { border-color: var(--text); background: var(--text); color: #fff; }
+fieldset input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.ask { display: flex; gap: 0.5rem; }
+.ask input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 1rem;
+  border: 1px solid #bbb;
+  border-radius: 0.6rem;
+}
+.ask button {
+  padding: 0.7rem 1.1rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: var(--accent);
+  color: #fff;
+}
+.ask button:disabled { opacity: 0.5; cursor: default; }
