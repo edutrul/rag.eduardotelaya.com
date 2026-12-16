@@ -1,10 +1,13 @@
 """FastAPI entry point."""
 
+from typing import Annotated, Literal
+
 import httpx
 import psycopg
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Query, Response
 
 from app.config import settings
+from app.retrieval import SearchResult, search_blogs
 
 app = FastAPI(title="RAG - eduardotelaya.com")
 
@@ -35,3 +38,12 @@ def health(response: Response) -> dict[str, bool | str]:
     if not (database and models):
         response.status_code = 503
     return {"database": database, "models": models, "llm_model": settings.llm_model}
+
+
+@app.get("/search")
+def search(
+    q: Annotated[str, Query(min_length=2, max_length=500)],
+    strategy: Literal["semantic", "lexical"] = "semantic",
+) -> list[SearchResult]:
+    """Show the raw search results, including cosine distance and similarity."""
+    return search_blogs(q, strategy)

@@ -82,7 +82,7 @@ def chunk_by_heading(body: str) -> list[Chunk]:
         heading = None if in_code else HEADING.match(line)
         if heading:
             close_chunk()
-            section = heading[1]
+            section = heading[1].replace("*", "")
             continue
         is_paragraph_end = not in_code and not line.strip()
         if is_paragraph_end and sum(map(len, lines)) >= MAX_CHUNK_CHARS:

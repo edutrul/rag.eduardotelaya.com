@@ -38,6 +38,9 @@ Both return the answer and the posts it used. `/agentic-rag` also returns its se
 }
 ```
 
+`GET /search?q=...&strategy=semantic|lexical` returns the matching chunks. Semantic results
+include cosine distance and cosine similarity. Chunks below 0.4 similarity are left out.
+
 `GET /health` returns 200 when PostgreSQL and both models are available, or 503.
 
 ## Language
