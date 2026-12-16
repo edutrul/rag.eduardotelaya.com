@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from app.agentic_rag import agentic_rag_graph, list_chunks, list_searches
 from app.citations import Reference, list_posts, resolve_citations
 from app.config import settings
+from app.evaluated_rag import Evaluation, evaluated_rag_graph
 from app.rag import NOT_COVERED, rag_graph
 from app.rate_limit import RateLimit
 from app.retrieval import SearchResult, search_blogs
@@ -38,6 +39,8 @@ class Answer(BaseModel):
     answer: str
     references: list[Reference]
     searches: list[str]
+    evaluation: Evaluation | None = None
+    regenerations: int = 0
 
 
 def build_answer(text: str, chunks: list[SearchResult], searches: list[str]) -> Answer:
@@ -91,7 +94,8 @@ def search(
     return search_blogs(q, strategy)
 
 
-answer_limit = RateLimit(6)  # Shared by both workflows: answers are slow to generate.
+# Shared by every workflow, because answers are slow to generate.
+answer_limit = RateLimit(settings.answers_per_minute)
 
 
 @app.post("/rag", dependencies=[Depends(answer_limit)])
@@ -106,3 +110,13 @@ def agentic_rag(body: Question) -> Answer:
     """Agentic RAG: the model chooses its searches before answering."""
     state = agentic_rag_graph.invoke({"messages": [("human", body.question)]})
     return build_answer(state["messages"][-1].text, list_chunks(state), list_searches(state))
+
+
+@app.post("/evaluated-rag", dependencies=[Depends(answer_limit)])
+def evaluated_rag(body: Question) -> Answer:
+    """Traditional RAG, with a judge that can reject the answer or ask for a new one."""
+    state = evaluated_rag_graph.invoke({"question": body.question})
+    answer = build_answer(state["answer"], state["chunks"], [body.question])
+    answer.evaluation = state["evaluation"]
+    answer.regenerations = state.get("regenerations", 0)
+    return answer

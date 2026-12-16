@@ -13,6 +13,7 @@ services:
       OLLAMA_URL: ${OLLAMA_URL:?}
       LLM_MODEL: ${LLM_MODEL:-qwen3:8b}
       LLM_CONTEXT: ${LLM_CONTEXT:-16384}
+      ANSWERS_PER_MINUTE: 6
       UI_LANGUAGE: en
       LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
       LANGSMITH_PROJECT: rag-online

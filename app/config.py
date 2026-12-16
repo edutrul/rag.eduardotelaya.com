@@ -24,6 +24,7 @@ class Settings:
     llm_context: int = int(os.getenv("LLM_CONTEXT", "16384"))
     embedding_model: str = os.getenv("EMBEDDING_MODEL", "qwen3-embedding:0.6b")
     blog_origin: str = os.getenv("BLOG_ORIGIN", "https://eduardotelaya.com")
+    answers_per_minute: int = int(os.getenv("ANSWERS_PER_MINUTE", "30"))
     ui_language: str = os.getenv("UI_LANGUAGE", "es")
 
 
