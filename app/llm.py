@@ -9,7 +9,7 @@ llm = ChatOllama(
     base_url=settings.ollama_url,
     temperature=0,
     reasoning=False,  # Skip Qwen's thinking phase to keep answers fast.
-    num_ctx=8192,
+    num_ctx=settings.llm_context,
 )
 
 embeddings = OllamaEmbeddings(model=settings.embedding_model, base_url=settings.ollama_url)
