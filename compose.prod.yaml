@@ -43,7 +43,7 @@ services:
     restart: unless-stopped
     mem_limit: 3g
     memswap_limit: 3g
-    cpus: 4
+    cpuset: "2-5" # Four of the six cores. A "cpus" quota makes Ollama stall.
     environment:
       OLLAMA_NUM_PARALLEL: 1
       OLLAMA_MAX_QUEUE: 8
