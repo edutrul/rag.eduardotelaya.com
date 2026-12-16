@@ -34,3 +34,14 @@ Open http://localhost:8010. Check that everything is ready at http://localhost:8
 uv run pytest
 uv run ruff check .
 ```
+
+## Deploy
+
+`compose.prod.yaml` runs the app and its database behind Caddy. Ollama must run on a machine that
+can serve the models at a usable speed. Create `prod.env` with `POSTGRES_PASSWORD`,
+`BLOG_POSTS_DIR`, `OLLAMA_URL` and, for tracing, `LANGSMITH_API_KEY`.
+
+```bash
+docker compose --env-file prod.env -f compose.prod.yaml up -d --build
+docker compose --env-file prod.env -f compose.prod.yaml exec app python -m app.ingest /posts
+```

@@ -5,20 +5,28 @@ from typing import Annotated, Literal
 
 import httpx
 import psycopg
-from fastapi import FastAPI, Query, Response
+from fastapi import Depends, FastAPI, Query, Response
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app.agentic_rag import agentic_rag_graph, list_chunks, list_searches
-from app.citations import Reference, resolve_citations
+from app.citations import Reference, list_posts, resolve_citations
 from app.config import settings
-from app.rag import rag_graph
+from app.rag import NOT_COVERED, rag_graph
+from app.rate_limit import RateLimit
 from app.retrieval import SearchResult, search_blogs
 
 STATIC_DIR = Path(__file__).parent / "static"
 
 app = FastAPI(title="RAG - eduardotelaya.com")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[settings.blog_origin],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
@@ -30,6 +38,14 @@ class Answer(BaseModel):
     answer: str
     references: list[Reference]
     searches: list[str]
+
+
+def build_answer(text: str, chunks: list[SearchResult], searches: list[str]) -> Answer:
+    answer, references = resolve_citations(text, chunks)
+    # Small models sometimes forget to cite, so fall back to the posts they were given.
+    if not references and answer != NOT_COVERED:
+        references = list_posts(chunks)
+    return Answer(answer=answer, references=references, searches=searches)
 
 
 def database_is_ready() -> bool:
@@ -66,7 +82,7 @@ def health(response: Response) -> dict[str, bool | str]:
     return {"database": database, "models": models, "llm_model": settings.llm_model}
 
 
-@app.get("/search")
+@app.get("/search", dependencies=[Depends(RateLimit(30))])
 def search(
     q: Annotated[str, Query(min_length=2, max_length=500)],
     strategy: Literal["semantic", "lexical"] = "semantic",
@@ -75,17 +91,18 @@ def search(
     return search_blogs(q, strategy)
 
 
-@app.post("/rag")
+answer_limit = RateLimit(6)  # Shared by both workflows: answers are slow to generate.
+
+
+@app.post("/rag", dependencies=[Depends(answer_limit)])
 def rag(body: Question) -> Answer:
     """Traditional RAG: one search, then one answer."""
     state = rag_graph.invoke({"question": body.question})
-    answer, references = resolve_citations(state["answer"], state["chunks"])
-    return Answer(answer=answer, references=references, searches=[body.question])
+    return build_answer(state["answer"], state["chunks"], [body.question])
 
 
-@app.post("/agentic-rag")
+@app.post("/agentic-rag", dependencies=[Depends(answer_limit)])
 def agentic_rag(body: Question) -> Answer:
     """Agentic RAG: the model chooses its searches before answering."""
     state = agentic_rag_graph.invoke({"messages": [("human", body.question)]})
-    answer, references = resolve_citations(state["messages"][-1].text, list_chunks(state))
-    return Answer(answer=answer, references=references, searches=list_searches(state))
+    return build_answer(state["messages"][-1].text, list_chunks(state), list_searches(state))

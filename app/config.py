@@ -23,6 +23,7 @@ class Settings:
     llm_model: str = os.getenv("LLM_MODEL", "qwen3:8b")
     llm_context: int = int(os.getenv("LLM_CONTEXT", "16384"))
     embedding_model: str = os.getenv("EMBEDDING_MODEL", "qwen3-embedding:0.6b")
+    blog_origin: str = os.getenv("BLOG_ORIGIN", "https://eduardotelaya.com")
     ui_language: str = os.getenv("UI_LANGUAGE", "es")
 
 

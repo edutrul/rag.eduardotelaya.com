@@ -1,0 +1,48 @@
+# Online demo behind the server's Caddy proxy. Memory limits protect its other services.
+# Ollama runs elsewhere: the server has no GPU and not enough free memory for the models.
+name: rag
+
+services:
+  app:
+    build: .
+    container_name: rag-app
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      DATABASE_URL: postgresql://rag:${POSTGRES_PASSWORD:?}@db:5432/rag
+      OLLAMA_URL: ${OLLAMA_URL:?}
+      LLM_MODEL: ${LLM_MODEL:-qwen3:8b}
+      LLM_CONTEXT: ${LLM_CONTEXT:-16384}
+      UI_LANGUAGE: en
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+      LANGSMITH_PROJECT: rag-online
+    volumes:
+      - ${BLOG_POSTS_DIR:?}:/posts:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [default, proxy]
+
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      POSTGRES_DB: rag
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag -d rag"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  db_data:
+
+networks:
+  proxy:
+    name: launchpad_edge
+    external: true
