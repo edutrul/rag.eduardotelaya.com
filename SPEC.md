@@ -28,12 +28,13 @@ Jekyll posts -> ingest -> PostgreSQL + pgvector
 { "question": "¿Cómo configuro Apache Solr con DDEV?" }
 ```
 
-Both return the answer and the posts it used. `/agentic-rag` also returns its searches.
+Both return the answer, the posts it cites and the searches that were made. Numbers in the
+answer, such as `[1]`, match the references.
 
 ```json
 {
   "answer": "...",
-  "references": [{ "title": "...", "url": "https://eduardotelaya.com/blog/..." }],
+  "references": [{ "number": 1, "title": "...", "url": "https://eduardotelaya.com/blog/..." }],
   "searches": ["..."]
 }
 ```

@@ -21,7 +21,7 @@ MIN_SIMILARITY = 0.4
 # Cosine distance (<=>) goes from 0 (same direction) to 2 (opposite).
 # There is no vector index, so PostgreSQL compares the query with every chunk.
 SEMANTIC_SQL = """
-SELECT title, url, section, content,
+SELECT id, title, url, section, content,
        embedding <=> %(vector)s AS cosine_distance,
        1 - (embedding <=> %(vector)s) AS cosine_similarity
 FROM chunks
@@ -32,7 +32,7 @@ LIMIT %(limit)s
 
 # Each chunk is compared using the stemming rules of its own language.
 LEXICAL_SQL = """
-SELECT title, url, section, content, ts_rank(search_text, query) AS text_rank
+SELECT id, title, url, section, content, ts_rank(search_text, query) AS text_rank
 FROM chunks
 JOIN (VALUES
     ('es', websearch_to_tsquery('spanish', %(query)s)),
@@ -45,6 +45,7 @@ LIMIT %(limit)s
 
 
 class SearchResult(BaseModel):
+    id: int
     title: str
     url: str
     section: str

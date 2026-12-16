@@ -31,7 +31,7 @@ def ingest(posts_dir: Path) -> int:
     # One transaction: readers see either the old posts or the new ones.
     with connect() as conn:
         conn.execute(SCHEMA)
-        conn.execute("DELETE FROM chunks")
+        conn.execute("TRUNCATE chunks RESTART IDENTITY")
         with conn.cursor() as cursor:
             cursor.executemany(
                 """
