@@ -82,8 +82,9 @@ function renderReference({ title, url }) {
 }
 
 function renderAnswer(card, label, seconds, result) {
-  const { answer, references, searches, evaluation, regenerations } = result;
-  card.replaceChildren(element("p", "meta", `${label} · ${seconds} s`), renderMarkdown(answer));
+  const { answer, references, searches, strategy, evaluation, regenerations } = result;
+  const mode = strategy ? `${label} → ${strategy}` : label;
+  card.replaceChildren(element("p", "meta", `${mode} · ${seconds} s`), renderMarkdown(answer));
   if (references.length) {
     card.append(renderList(TEXT.sources, references.map(renderReference)));
   }

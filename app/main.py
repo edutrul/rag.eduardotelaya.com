@@ -11,6 +11,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from app.adaptive_rag import adaptive_rag_graph
 from app.agentic_rag import agentic_rag_graph, list_chunks, list_searches
 from app.citations import Reference, list_posts, resolve_citations
 from app.config import settings
@@ -39,6 +40,7 @@ class Answer(BaseModel):
     answer: str
     references: list[Reference]
     searches: list[str]
+    strategy: str | None = None
     evaluation: Evaluation | None = None
     regenerations: int = 0
 
@@ -119,4 +121,13 @@ def evaluated_rag(body: Question) -> Answer:
     answer = build_answer(state["answer"], state["chunks"], [body.question])
     answer.evaluation = state["evaluation"]
     answer.regenerations = state.get("regenerations", 0)
+    return answer
+
+
+@app.post("/adaptive-rag", dependencies=[Depends(answer_limit)])
+def adaptive_rag(body: Question) -> Answer:
+    """Adaptive RAG: a router picks Traditional or Agentic RAG for each question."""
+    state = adaptive_rag_graph.invoke({"question": body.question})
+    answer = build_answer(state["answer"], state["chunks"], state["searches"])
+    answer.strategy = state["route"].strategy
     return answer

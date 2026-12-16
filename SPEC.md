@@ -45,6 +45,9 @@ the posts it was given.
 An answer that is never approved is replaced by a "not covered" message. The judge uses the
 same model as the writer, so it is a separate check but not a fully independent one.
 
+`POST /adaptive-rag` lets a router choose Traditional or Agentic RAG, and returns the chosen
+`strategy`.
+
 `GET /search?q=...&strategy=semantic|lexical` returns the matching chunks. Semantic results
 include cosine distance and cosine similarity. Chunks below 0.4 similarity are left out.
 
