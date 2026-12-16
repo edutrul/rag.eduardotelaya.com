@@ -29,7 +29,8 @@ Jekyll posts -> ingest -> PostgreSQL + pgvector
 ```
 
 Both return the answer, the posts it cites and the searches that were made. Numbers in the
-answer, such as `[1]`, match the references.
+answer, such as `[1]`, match the references. If the model cites nothing, the references are
+the posts it was given.
 
 ```json
 {

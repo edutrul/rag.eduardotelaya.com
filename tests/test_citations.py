@@ -1,4 +1,4 @@
-from app.citations import resolve_citations
+from app.citations import list_posts, resolve_citations
 from app.retrieval import SearchResult
 
 
@@ -24,3 +24,7 @@ def test_other_numbers_in_brackets_are_left_alone():
     answer, references = resolve_citations("Usa items[0].", CHUNKS)
     assert answer == "Usa items[0]."
     assert references == []
+
+
+def test_posts_are_listed_once():
+    assert [(post.number, post.url) for post in list_posts(CHUNKS)] == [(1, "/a"), (2, "/b")]

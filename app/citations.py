@@ -46,3 +46,12 @@ def resolve_citations(
         return "".join(f"[{number}]" for number in numbers)
 
     return CITATION.sub(replace, answer), list(references.values())
+
+
+def list_posts(chunks: Iterable[SearchResult]) -> list[Reference]:
+    """List each post once, in the order it was found."""
+    titles = {chunk.url: chunk.title for chunk in chunks}
+    return [
+        Reference(number=number, title=title, url=url)
+        for number, (url, title) in enumerate(titles.items(), start=1)
+    ]

@@ -6,7 +6,7 @@ const TEXT = {
     ask: "Preguntar",
     placeholder: "Escribe tu pregunta…",
     working: "Buscando y respondiendo…",
-    sources: "Artículos citados",
+    sources: "Artículos",
     searches: "Búsquedas",
     error: "No se pudo obtener una respuesta. Inténtalo de nuevo.",
     examples: [
@@ -22,7 +22,7 @@ const TEXT = {
     ask: "Ask",
     placeholder: "Type your question…",
     working: "Searching and answering…",
-    sources: "Cited posts",
+    sources: "Posts",
     searches: "Searches",
     error: "Could not get an answer. Please try again.",
     examples: [
