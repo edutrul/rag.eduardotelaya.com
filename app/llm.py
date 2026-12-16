@@ -1,6 +1,6 @@
-"""The Qwen chat model, served by Ollama."""
+"""The Qwen chat and embedding models, served by Ollama."""
 
-from langchain_ollama import ChatOllama
+from langchain_ollama import ChatOllama, OllamaEmbeddings
 
 from app.config import settings
 
@@ -11,3 +11,5 @@ llm = ChatOllama(
     reasoning=False,  # Skip Qwen's thinking phase to keep answers fast.
     num_ctx=8192,
 )
+
+embeddings = OllamaEmbeddings(model=settings.embedding_model, base_url=settings.ollama_url)
