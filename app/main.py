@@ -1,10 +1,13 @@
 """FastAPI entry point."""
 
+from pathlib import Path
 from typing import Annotated, Literal
 
 import httpx
 import psycopg
 from fastapi import FastAPI, Query, Response
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app.agentic_rag import agentic_rag_graph, list_chunks, list_searches
@@ -13,7 +16,10 @@ from app.config import settings
 from app.rag import rag_graph
 from app.retrieval import SearchResult, search_blogs
 
+STATIC_DIR = Path(__file__).parent / "static"
+
 app = FastAPI(title="RAG - eduardotelaya.com")
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
 class Question(BaseModel):
@@ -44,6 +50,12 @@ def models_are_ready() -> bool:
         return False
     installed = {model["name"] for model in response.json()["models"]}
     return {settings.llm_model, settings.embedding_model} <= installed
+
+
+@app.get("/", response_class=HTMLResponse)
+def home() -> str:
+    html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+    return html.replace("__UI_LANGUAGE__", settings.ui_language)
 
 
 @app.get("/health")

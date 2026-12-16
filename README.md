@@ -21,12 +21,12 @@ mkdir -p data
 git -C ../eduardotelaya.com archive origin/main _posts | tar -x -C data
 uv run python -m app.ingest data/_posts
 
-uv run uvicorn app.main:app --reload
+uv run uvicorn app.main:app --reload --port 8010
 ```
 
 Run the export and ingest commands again whenever the blog changes.
 
-Check that everything is ready at http://localhost:8000/health.
+Open http://localhost:8010. Check that everything is ready at http://localhost:8010/health.
 
 ## Test
 
