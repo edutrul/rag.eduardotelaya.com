@@ -5,11 +5,24 @@ from typing import Annotated, Literal
 import httpx
 import psycopg
 from fastapi import FastAPI, Query, Response
+from pydantic import BaseModel, Field
 
+from app.citations import Reference, resolve_citations
 from app.config import settings
+from app.rag import rag_graph
 from app.retrieval import SearchResult, search_blogs
 
 app = FastAPI(title="RAG - eduardotelaya.com")
+
+
+class Question(BaseModel):
+    question: str = Field(min_length=2, max_length=500)
+
+
+class Answer(BaseModel):
+    answer: str
+    references: list[Reference]
+    searches: list[str]
 
 
 def database_is_ready() -> bool:
@@ -47,3 +60,11 @@ def search(
 ) -> list[SearchResult]:
     """Show the raw search results, including cosine distance and similarity."""
     return search_blogs(q, strategy)
+
+
+@app.post("/rag")
+def rag(body: Question) -> Answer:
+    """Traditional RAG: one search, then one answer."""
+    state = rag_graph.invoke({"question": body.question})
+    answer, references = resolve_citations(state["answer"], state["chunks"])
+    return Answer(answer=answer, references=references, searches=[body.question])
