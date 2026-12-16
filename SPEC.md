@@ -1,0 +1,57 @@
+# RAG over eduardotelaya.com
+
+Answer questions using Eduardo Telaya's blog posts, and compare two approaches:
+Traditional RAG (a fixed pipeline) and Agentic RAG (the model decides what to search).
+
+## Architecture
+
+```
+Jekyll posts -> ingest -> PostgreSQL + pgvector
+                               |
+                         search_blogs(query)
+                          /            \
+            retrieve -> generate    agent <-> tools
+                 POST /rag         POST /agentic-rag
+```
+
+- **Models:** Qwen for chat and Qwen3 Embedding for vectors, both served by Ollama.
+- **Retrieval:** exact cosine distance for semantic search, and PostgreSQL full-text
+  search for lexical search. There is no approximate index: the blog is small enough to
+  scan every chunk.
+- **Tracing:** LangSmith records each node, model call and tool call.
+
+## API
+
+`POST /rag` and `POST /agentic-rag` accept the same request:
+
+```json
+{ "question": "¿Cómo configuro Apache Solr con DDEV?" }
+```
+
+Both return the answer and the posts it used. `/agentic-rag` also returns its searches.
+
+```json
+{
+  "answer": "...",
+  "references": [{ "title": "...", "url": "https://eduardotelaya.com/blog/..." }],
+  "searches": ["..."]
+}
+```
+
+`GET /health` returns 200 when PostgreSQL and both models are available, or 503.
+
+## Language
+
+Posts are in Spanish and English. Answers follow the language of the question.
+`UI_LANGUAGE` sets the interface text (`es` or `en`).
+
+## Demo questions
+
+1. ¿Cómo configuro Apache Solr con DDEV?
+2. ¿Qué es el chunking y por qué importa en RAG?
+3. ¿Cómo configuro PHPUnit en Drupal y cómo activo Xdebug en PhpStorm? (two searches)
+4. ¿Cuál es la capital de Australia? (not in the blog: the app should say so)
+
+## Out of scope
+
+Approximate vector indexes, user accounts, an admin panel and paid model providers.
