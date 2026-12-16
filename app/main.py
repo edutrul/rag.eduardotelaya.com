@@ -7,6 +7,7 @@ import psycopg
 from fastapi import FastAPI, Query, Response
 from pydantic import BaseModel, Field
 
+from app.agentic_rag import agentic_rag_graph, list_chunks, list_searches
 from app.citations import Reference, resolve_citations
 from app.config import settings
 from app.rag import rag_graph
@@ -68,3 +69,11 @@ def rag(body: Question) -> Answer:
     state = rag_graph.invoke({"question": body.question})
     answer, references = resolve_citations(state["answer"], state["chunks"])
     return Answer(answer=answer, references=references, searches=[body.question])
+
+
+@app.post("/agentic-rag")
+def agentic_rag(body: Question) -> Answer:
+    """Agentic RAG: the model chooses its searches before answering."""
+    state = agentic_rag_graph.invoke({"messages": [("human", body.question)]})
+    answer, references = resolve_citations(state["messages"][-1].text, list_chunks(state))
+    return Answer(answer=answer, references=references, searches=list_searches(state))
