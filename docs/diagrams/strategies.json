@@ -1,0 +1,26 @@
+{
+  "type": "workflow",
+  "title": "Adaptive RAG: choosing a strategy",
+  "description": "A router picks Traditional or Agentic RAG for each question.",
+  "steps": [
+    { "id": "start", "label": "Question", "kind": "start" },
+    { "id": "route", "label": "One topic or several?", "kind": "decision", "source": "app/workflow/nodes/strategy.py" },
+    { "id": "retrieve", "label": "Retrieve", "note": "Traditional: always one search", "source": "app/workflow/nodes/retrieve.py" },
+    { "id": "generate", "label": "Generate", "note": "Write from the sources", "source": "app/workflow/nodes/generate.py" },
+    { "id": "agent", "label": "Agent", "note": "Agentic: the model decides", "source": "app/workflow/nodes/agent.py" },
+    { "id": "enough", "label": "Search again?", "kind": "decision", "source": "app/workflow/nodes/agent.py" },
+    { "id": "tools", "label": "Search tool", "note": "Up to 3 rounds", "source": "app/tools/search.py" },
+    { "id": "end", "label": "Answer with sources", "kind": "end" }
+  ],
+  "edges": [
+    "start -> route",
+    "route -> retrieve: one, traditional",
+    "route -> agent: several, agentic",
+    "retrieve -> generate",
+    "generate -> end",
+    "agent -> enough",
+    "enough -> tools: yes",
+    "tools -> agent: results",
+    "enough -> end: no"
+  ]
+}

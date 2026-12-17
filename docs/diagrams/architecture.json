@@ -1,0 +1,36 @@
+{
+  "type": "architecture",
+  "direction": "down",
+  "title": "RAG over eduardotelaya.com",
+  "description": "How a question becomes an answer with links to the blog posts.",
+  "nodes": [
+    { "id": "reader", "label": "Reader", "kind": "user" },
+    { "id": "page", "label": "Demo page", "kind": "client", "source": "app/static/app.js" },
+    { "id": "blogsearch", "label": "Blog search field", "kind": "client", "note": "eduardotelaya.com" },
+    { "id": "api", "label": "FastAPI", "kind": "gateway", "note": "One endpoint per strategy", "source": "app/api/answers.py" },
+    { "id": "workflows", "label": "LangGraph workflows", "note": "Traditional, Agentic, RAG + Judge, Adaptive", "source": "app/workflow/graphs" },
+    { "id": "services", "label": "Services", "note": "Search, write, judge, route, cite", "source": "app/services" },
+    { "id": "db", "label": "PostgreSQL + pgvector", "kind": "database", "note": "Text, vectors and full-text search", "source": "app/persistence/models.py" },
+    { "id": "ollama", "label": "Ollama", "kind": "service", "note": "Qwen for chat, plus an embedding model" },
+    { "id": "posts", "label": "Jekyll posts", "kind": "storage", "note": "Markdown files" },
+    { "id": "ingestion", "label": "Ingestion", "kind": "function", "note": "Split by heading, embed, store", "source": "app/ingestion/load.py" },
+    { "id": "langsmith", "label": "LangSmith", "kind": "external", "note": "Traces and evaluation" }
+  ],
+  "groups": [
+    { "id": "app", "label": "Application", "children": ["api", "workflows", "services"] }
+  ],
+  "edges": [
+    "reader -> page: asks",
+    "reader -> blogsearch: asks",
+    "page -> api: HTTPS",
+    "blogsearch -> api: HTTPS",
+    "api -> workflows: question",
+    "workflows -> services: each node",
+    "services -> db: cosine distance",
+    "services -> ollama: prompts",
+    "workflows ~> langsmith: traces",
+    { "from": "posts", "to": "ingestion", "label": "new or edited", "style": "data" },
+    { "from": "ingestion", "to": "db", "label": "chunks + vectors", "style": "data" },
+    { "from": "ingestion", "to": "ollama", "label": "embed" }
+  ]
+}

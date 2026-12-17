@@ -16,6 +16,7 @@ const TEXT = {
       "¿Cómo configuro Apache Solr con DDEV?",
       "¿Qué es el chunking y por qué importa en RAG?",
       "¿Cómo configuro PHPUnit en Drupal y cómo activo Xdebug en PhpStorm?",
+      "¿Cuál es la capital de Australia?",
     ],
   },
   en: {
@@ -35,6 +36,7 @@ const TEXT = {
       "How do I set up Apache Solr with DDEV?",
       "What is chunking and why does it matter in RAG?",
       "How do I configure PHPUnit in Drupal, and how do I enable Xdebug in PhpStorm?",
+      "What is the capital of Australia?",
     ],
   },
 }[document.documentElement.lang];
@@ -133,12 +135,12 @@ for (const node of document.querySelectorAll("[data-text]")) {
 input.placeholder = TEXT.placeholder;
 input.setAttribute("aria-label", TEXT.placeholder);
 
-// The last example needs two searches, so it only suits the other modes.
+// The third example needs two searches, so it only suits the other modes.
 const traditionalOnly = document.documentElement.dataset.traditionalOnly === "true";
 form.querySelector("fieldset").hidden = traditionalOnly;
 if (traditionalOnly) document.querySelector("header").append(element("p", "", TEXT.smallModel));
 
-for (const example of traditionalOnly ? TEXT.examples.slice(0, 2) : TEXT.examples) {
+for (const example of traditionalOnly ? TEXT.examples.toSpliced(2, 1) : TEXT.examples) {
   const option = element("button", "example", example);
   option.type = "button";
   option.addEventListener("click", () => ask(example));

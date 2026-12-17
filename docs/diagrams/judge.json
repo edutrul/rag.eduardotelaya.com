@@ -1,0 +1,24 @@
+{
+  "type": "workflow",
+  "title": "RAG + Judge",
+  "description": "A second model call checks each answer against its sources before it is shown.",
+  "steps": [
+    { "id": "start", "label": "Question", "kind": "start" },
+    { "id": "retrieve", "label": "Retrieve", "source": "app/workflow/nodes/retrieve.py" },
+    { "id": "generate", "label": "Generate", "source": "app/workflow/nodes/generate.py" },
+    { "id": "evaluate", "label": "Judge's verdict", "kind": "decision", "source": "app/workflow/nodes/evaluate.py" },
+    { "id": "regenerate", "label": "Regenerate", "note": "With the judge's feedback, up to 3 times", "source": "app/workflow/nodes/generate.py" },
+    { "id": "refuse", "label": "Refuse", "note": "Not in the blog", "source": "app/workflow/nodes/evaluate.py" },
+    { "id": "end", "label": "Reply", "kind": "end" }
+  ],
+  "edges": [
+    "start -> retrieve",
+    "retrieve -> generate",
+    "generate -> evaluate",
+    "evaluate -> end: approved",
+    "evaluate -> regenerate: retry",
+    "regenerate -> evaluate",
+    "evaluate -> refuse: insufficient evidence",
+    "refuse -> end"
+  ]
+}
