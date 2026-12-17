@@ -10,6 +10,12 @@ from app.services.retrieval import SearchResult
 from app.services.router import Route
 
 
+class Question(TypedDict):
+    """What a workflow needs to start."""
+
+    question: str
+
+
 class RagState(TypedDict, total=False):
     question: str
     chunks: list[SearchResult]
