@@ -2,6 +2,7 @@ const TEXT = {
   es: {
     title: "Pregúntale al blog",
     subtitle: "Respuestas basadas en los artículos de eduardotelaya.com",
+    smallModel: "Esta demo usa un modelo muy pequeño: revisa los artículos para confirmar.",
     mode: "Estrategia",
     ask: "Preguntar",
     placeholder: "Escribe tu pregunta…",
@@ -20,6 +21,7 @@ const TEXT = {
   en: {
     title: "Ask the blog",
     subtitle: "Answers based on the posts at eduardotelaya.com",
+    smallModel: "This demo runs a very small model, so check the posts to confirm.",
     mode: "Strategy",
     ask: "Ask",
     placeholder: "Type your question…",
@@ -131,7 +133,12 @@ for (const node of document.querySelectorAll("[data-text]")) {
 input.placeholder = TEXT.placeholder;
 input.setAttribute("aria-label", TEXT.placeholder);
 
-for (const example of TEXT.examples) {
+// The last example needs two searches, so it only suits the other modes.
+const traditionalOnly = document.documentElement.dataset.traditionalOnly === "true";
+form.querySelector("fieldset").hidden = traditionalOnly;
+if (traditionalOnly) document.querySelector("header").append(element("p", "", TEXT.smallModel));
+
+for (const example of traditionalOnly ? TEXT.examples.slice(0, 2) : TEXT.examples) {
   const option = element("button", "example", example);
   option.type = "button";
   option.addEventListener("click", () => ask(example));

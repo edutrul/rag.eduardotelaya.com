@@ -47,11 +47,17 @@ its own answers, so use it to compare versions and not as an absolute grade.
 
 ## Deploy
 
-`compose.prod.yaml` runs the app and its database behind Caddy. Ollama must run on a machine that
-can serve the models at a usable speed. Create `prod.env` with `POSTGRES_PASSWORD`,
-`BLOG_POSTS_DIR`, `OLLAMA_URL` and, for tracing, `LANGSMITH_API_KEY`.
+`compose.prod.yaml` runs the online demo behind Caddy, on a server with no GPU. It shares
+medDiscover's Ollama and its two small models, so it only offers Traditional RAG, sends two sources
+per question and caches answers. Expect about 5 to 20 seconds for a new question.
+
+Create `prod.env` with `POSTGRES_PASSWORD`, `BLOG_POSTS_DIR` and, for tracing, `LANGSMITH_API_KEY`.
 
 ```bash
 docker compose --env-file prod.env -f compose.prod.yaml up -d --build
 docker compose --env-file prod.env -f compose.prod.yaml exec app python -m app.ingest /posts
+docker compose --env-file prod.env -f compose.prod.yaml restart app  # Clears the cached answers.
 ```
+
+Loading the posts keeps the shared Ollama busy for several minutes. A new embedding model needs an
+entry in `EMBEDDING_PROFILES` (`app/llm.py`) and a fresh load of the posts.

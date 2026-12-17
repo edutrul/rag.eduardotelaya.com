@@ -1,11 +1,12 @@
 """FastAPI entry point."""
 
+from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
 import httpx
 import psycopg
-from fastapi import Depends, FastAPI, Query, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -76,6 +77,7 @@ def models_are_ready() -> bool:
 @app.get("/", response_class=HTMLResponse)
 def home() -> str:
     html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+    html = html.replace("__TRADITIONAL_ONLY__", str(settings.traditional_only).lower())
     return html.replace("__UI_LANGUAGE__", settings.ui_language)
 
 
@@ -100,21 +102,33 @@ def search(
 answer_limit = RateLimit(settings.answers_per_minute)
 
 
+def needs_larger_model() -> None:
+    """Turn off the modes that a small model cannot handle."""
+    if settings.traditional_only:
+        raise HTTPException(404, "This mode is not available in the online demo.")
+
+
+# The model is deterministic, so a repeated question can reuse its answer.
+@lru_cache(maxsize=settings.cached_answers)
+def answer_once(question: str) -> Answer:
+    state = rag_graph.invoke({"question": question})
+    return build_answer(state["answer"], state["chunks"], [question])
+
+
 @app.post("/rag", dependencies=[Depends(answer_limit)])
 def rag(body: Question) -> Answer:
     """Traditional RAG: one search, then one answer."""
-    state = rag_graph.invoke({"question": body.question})
-    return build_answer(state["answer"], state["chunks"], [body.question])
+    return answer_once(body.question)
 
 
-@app.post("/agentic-rag", dependencies=[Depends(answer_limit)])
+@app.post("/agentic-rag", dependencies=[Depends(needs_larger_model), Depends(answer_limit)])
 def agentic_rag(body: Question) -> Answer:
     """Agentic RAG: the model chooses its searches before answering."""
     state = agentic_rag_graph.invoke({"messages": [("human", body.question)]})
     return build_answer(state["messages"][-1].text, list_chunks(state), list_searches(state))
 
 
-@app.post("/evaluated-rag", dependencies=[Depends(answer_limit)])
+@app.post("/evaluated-rag", dependencies=[Depends(needs_larger_model), Depends(answer_limit)])
 def evaluated_rag(body: Question) -> Answer:
     """Traditional RAG, with a judge that can reject the answer or ask for a new one."""
     state = evaluated_rag_graph.invoke({"question": body.question})
@@ -124,7 +138,7 @@ def evaluated_rag(body: Question) -> Answer:
     return answer
 
 
-@app.post("/adaptive-rag", dependencies=[Depends(answer_limit)])
+@app.post("/adaptive-rag", dependencies=[Depends(needs_larger_model), Depends(answer_limit)])
 def adaptive_rag(body: Question) -> Answer:
     """Adaptive RAG: a router picks Traditional or Agentic RAG for each question."""
     state = adaptive_rag_graph.invoke({"question": body.question})

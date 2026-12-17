@@ -30,7 +30,7 @@ class FakeWriter:
 def run(monkeypatch):
     def _run(*statuses: str, chunks=(CHUNK,)):
         writer = FakeWriter()
-        monkeypatch.setattr(rag, "search_blogs", lambda question: list(chunks))
+        monkeypatch.setattr(rag, "search_blogs", lambda question, limit: list(chunks))
         monkeypatch.setattr(rag, "llm", writer)
         monkeypatch.setattr(evaluated_rag, "judge", FakeJudge(*statuses))
         return evaluated_rag_graph.invoke({"question": "Question?"}), writer

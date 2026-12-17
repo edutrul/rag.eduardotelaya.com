@@ -8,9 +8,9 @@ from pgvector import Vector
 
 from app.blog import chunk_by_heading, parse_post
 from app.db import SCHEMA, connect
-from app.llm import embeddings
+from app.llm import embedding_profile, embeddings
 
-EMBEDDING_BATCH_SIZE = 16  # Ollama can drop the connection on very large batches.
+EMBEDDING_BATCH_SIZE = 4  # Small batches let other requests to a shared Ollama in between.
 
 
 def ingest(posts_dir: Path) -> int:
@@ -21,7 +21,10 @@ def ingest(posts_dir: Path) -> int:
     rows = [(post, chunk) for post in posts for chunk in chunk_by_heading(post.body)]
 
     # The title and section give short chunks the context they need to be found.
-    texts = [f"{post.title}\n{chunk.section}\n\n{chunk.content}" for post, chunk in rows]
+    texts = [
+        f"{embedding_profile.document_prefix}{post.title}\n{chunk.section}\n\n{chunk.content}"
+        for post, chunk in rows
+    ]
     vectors = [
         vector
         for batch in batched(texts, EMBEDDING_BATCH_SIZE)
@@ -31,7 +34,6 @@ def ingest(posts_dir: Path) -> int:
     # One transaction: readers see either the old posts or the new ones.
     with connect() as conn:
         conn.execute(SCHEMA)
-        conn.execute("TRUNCATE chunks RESTART IDENTITY")
         with conn.cursor() as cursor:
             cursor.executemany(
                 """

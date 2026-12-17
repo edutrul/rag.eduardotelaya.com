@@ -22,6 +22,10 @@ NOT_COVERED = {
     "en": "I could not find anything about that in the blog.",
 }[settings.ui_language]
 
+# The small online model mangles citations, so there the app lists the posts by itself.
+if settings.traditional_only:
+    ANSWER_RULES = "\n".join(rule for rule in ANSWER_RULES.splitlines() if "cite" not in rule)
+
 SYSTEM_PROMPT = f"""You answer questions about Eduardo Telaya's blog.
 
 Rules:
@@ -35,7 +39,7 @@ class RagState(TypedDict, total=False):
 
 
 def retrieve(state: RagState) -> RagState:
-    return {"chunks": search_blogs(state["question"])}
+    return {"chunks": search_blogs(state["question"], limit=settings.sources_per_answer)}
 
 
 def generate(state: RagState, feedback: str = "") -> RagState:
