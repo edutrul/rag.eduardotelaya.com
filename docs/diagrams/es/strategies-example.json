@@ -1,0 +1,56 @@
+{
+  "type": "workflow",
+  "direction": "right",
+  "title": "RAG adaptativo: ejemplo",
+  "description": "Dos preguntas reales y el camino que eligió el router.",
+  "steps": [
+    {
+      "id": "one",
+      "label": "¿Cómo hago pruebas automáticas?",
+      "kind": "start",
+      "detail": "¿Cómo hago pruebas automáticas en Drupal?"
+    },
+    {
+      "id": "two",
+      "label": "¿PHPUnit y Xdebug?",
+      "kind": "start",
+      "detail": "¿Cómo configuro PHPUnit en Drupal y cómo activo Xdebug en PhpStorm?"
+    },
+    {
+      "id": "route",
+      "label": "¿Un tema o varios?",
+      "kind": "decision",
+      "detail": "Lo decide qwen3:8b. En mi evaluación acertó en 11 de 12 preguntas.",
+      "source": "app/services/router.py"
+    },
+    {
+      "id": "classic",
+      "label": "RAG clásico",
+      "kind": "subprocess",
+      "note": "1 búsqueda, cita 2 artículos",
+      "detail": "Más rápido: una búsqueda y una redacción.",
+      "source": "app/workflow/graphs/traditional.py"
+    },
+    {
+      "id": "agentic",
+      "label": "RAG agéntico",
+      "kind": "subprocess",
+      "note": "2 búsquedas, cita 3 artículos",
+      "detail": "Más completo: una búsqueda por tema.",
+      "source": "app/workflow/graphs/agentic.py"
+    },
+    {
+      "id": "end",
+      "label": "Respuesta con enlaces",
+      "kind": "end"
+    }
+  ],
+  "edges": [
+    "one -> route",
+    "two -> route",
+    "route -> classic: un tema",
+    "route -> agentic: dos temas",
+    "classic -> end",
+    "agentic -> end"
+  ]
+}

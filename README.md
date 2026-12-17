@@ -54,7 +54,7 @@ See [SPEC.md](SPEC.md) for the architecture and API. Work is tracked in
 [Open it full screen](https://rag.eduardotelaya.com/static/diagrams/judge.html)
 
 For talks in Spanish, `/static/diagrams/es/index.html` shows all of them in one page. Switch with
-the tabs or the keys 1 to 5.
+the tabs or the keys 1 to 5, and press E to see each one with a real question. Click a box for details.
 
 To change a diagram, edit its JSON in `docs/diagrams/` and render it with
 [Trazo](https://github.com/heidenber/trazo): `trazo make docs/diagrams/judge.json`. Its Export menu

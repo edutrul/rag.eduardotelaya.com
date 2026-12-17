@@ -1,0 +1,54 @@
+{
+  "type": "workflow",
+  "direction": "right",
+  "title": "RAG clásico: ejemplo",
+  "description": "¿Cómo hago pruebas automáticas en Drupal? Datos de una ejecución real.",
+  "steps": [
+    {
+      "id": "start",
+      "label": "¿Pruebas automáticas?",
+      "kind": "start",
+      "detail": "La pregunta completa: ¿Cómo hago pruebas automáticas en Drupal?"
+    },
+    {
+      "id": "embed",
+      "label": "Vectorizar",
+      "note": "[0.018, -0.004, -0.006, …]",
+      "detail": "El mismo modelo que se usó con los artículos: qwen3-embedding:0.6b. Son 1024 números.",
+      "source": "app/services/retrieval.py"
+    },
+    {
+      "id": "posts",
+      "label": "Blog: 57 artículos",
+      "kind": "start",
+      "detail": "Se prepara una sola vez, antes de las preguntas: los artículos se cortan en 292 fragmentos, cada uno se vectoriza con el mismo modelo y se guarda en PostgreSQL con pgvector."
+    },
+    {
+      "id": "search",
+      "label": "Buscar",
+      "note": "El mejor: PHPUnit, con 0,656",
+      "detail": "Los cinco fragmentos: Configure PHPUnit 0,656; First Functional Test 0,634 y 0,611; Drupal AI Workflows 0,590; I stopped using AI as a chatbot 0,577. El mínimo para entrar es 0,4.",
+      "source": "app/workflow/nodes/retrieve.py"
+    },
+    {
+      "id": "generate",
+      "label": "Generar",
+      "note": "qwen3:8b lee la pregunta y los 5 fragmentos",
+      "detail": "La instrucción es usar solo esas fuentes y citarlas. De los cinco fragmentos, citó dos artículos.",
+      "source": "app/workflow/nodes/generate.py"
+    },
+    {
+      "id": "end",
+      "label": "Pasos y 2 enlaces",
+      "kind": "end",
+      "detail": "La respuesta empieza así: “Configura PHPUnit en Drupal con DDEV [1]”."
+    }
+  ],
+  "edges": [
+    "start -> embed",
+    "embed -> search: vector",
+    "posts -> search: 292 fragmentos",
+    "search -> generate: los 5 mejores",
+    "generate -> end"
+  ]
+}
