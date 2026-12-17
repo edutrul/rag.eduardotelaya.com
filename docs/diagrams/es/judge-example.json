@@ -1,0 +1,93 @@
+{
+  "type": "workflow",
+  "direction": "right",
+  "title": "RAG con juez: ejemplo",
+  "description": "Una pregunta que está en el blog y otra que no.",
+  "lanes": [
+    {
+      "id": "inside",
+      "label": "Está en el blog",
+      "steps": [
+        "in_start",
+        "in_search",
+        "in_write",
+        "in_judge",
+        "in_end"
+      ]
+    },
+    {
+      "id": "outside",
+      "label": "No está en el blog",
+      "steps": [
+        "out_start",
+        "out_search",
+        "out_judge",
+        "out_end"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "in_start",
+      "label": "¿Pruebas automáticas?",
+      "kind": "start",
+      "detail": "La pregunta completa: ¿Cómo hago pruebas automáticas en Drupal?"
+    },
+    {
+      "id": "in_search",
+      "label": "Buscar",
+      "note": "5 fragmentos, el mejor con 0,656",
+      "source": "app/workflow/nodes/retrieve.py"
+    },
+    {
+      "id": "in_write",
+      "label": "Generar",
+      "note": "Pasos con dos artículos citados",
+      "source": "app/workflow/nodes/generate.py"
+    },
+    {
+      "id": "in_judge",
+      "label": "Juez: aprobada",
+      "note": "Las fuentes respaldan los pasos",
+      "detail": "Otra llamada a qwen3:8b compara la respuesta con las fuentes. Si encuentra un error, pide corregirla, hasta 3 veces.",
+      "source": "app/services/judge.py"
+    },
+    {
+      "id": "in_end",
+      "label": "Se muestra",
+      "kind": "end"
+    },
+    {
+      "id": "out_start",
+      "label": "¿Capital de Australia?",
+      "kind": "start"
+    },
+    {
+      "id": "out_search",
+      "label": "Buscar",
+      "note": "0 fragmentos: ninguno llega a 0,4",
+      "detail": "El parecido mínimo es 0,4. Ningún fragmento del blog lo alcanza.",
+      "source": "app/services/retrieval.py"
+    },
+    {
+      "id": "out_judge",
+      "label": "Juez: sin evidencia",
+      "note": "No hay fuentes que revisar",
+      "source": "app/services/judge.py"
+    },
+    {
+      "id": "out_end",
+      "label": "“No encontré información”",
+      "kind": "end"
+    }
+  ],
+  "edges": [
+    "in_start -> in_search",
+    "in_search -> in_write",
+    "in_write -> in_judge",
+    "in_judge -> in_end",
+    "out_start -> out_search",
+    "out_search -> out_judge",
+    "out_judge -> out_end"
+  ]
+}

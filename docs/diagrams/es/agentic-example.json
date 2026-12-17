@@ -1,0 +1,64 @@
+{
+  "type": "workflow",
+  "direction": "right",
+  "title": "RAG agéntico: ejemplo",
+  "description": "¿Cómo configuro PHPUnit en Drupal y cómo activo Xdebug en PhpStorm?",
+  "steps": [
+    {
+      "id": "start",
+      "label": "Dos temas",
+      "kind": "start",
+      "detail": "¿Cómo configuro PHPUnit en Drupal y cómo activo Xdebug en PhpStorm?"
+    },
+    {
+      "id": "plan",
+      "label": "Agente",
+      "note": "Pide una búsqueda por tema",
+      "detail": "qwen3:8b recibe la pregunta y una herramienta: buscar en el blog. Él decide qué texto buscar.",
+      "source": "app/workflow/nodes/agent.py"
+    },
+    {
+      "id": "phpunit",
+      "label": "Buscar",
+      "note": "“configurar PHPUnit en Drupal” 0,832",
+      "detail": "Los 4 fragmentos más cercanos. El primero: Configure PHPUnit and test types in Drupal, 0,832.",
+      "source": "app/tools/search.py"
+    },
+    {
+      "id": "xdebug",
+      "label": "Buscar",
+      "note": "“activar Xdebug en PhpStorm” 0,863",
+      "detail": "Los 4 fragmentos más cercanos. El primero: Enable Xdebug in DDEV and configure PhpStorm, 0,863.",
+      "source": "app/tools/search.py"
+    },
+    {
+      "id": "enough",
+      "label": "¿Ya es suficiente?",
+      "kind": "decision",
+      "detail": "El agente lee los 8 fragmentos. Si falta algo, busca otra vez, hasta 3 rondas.",
+      "source": "app/workflow/nodes/agent.py"
+    },
+    {
+      "id": "write",
+      "label": "Agente",
+      "note": "Redacta los pasos de ambos",
+      "detail": "Cita tres artículos: dos de pruebas y uno de Xdebug.",
+      "source": "app/workflow/nodes/agent.py"
+    },
+    {
+      "id": "end",
+      "label": "Pasos y 3 enlaces",
+      "kind": "end"
+    }
+  ],
+  "edges": [
+    "start -> plan",
+    "plan -> phpunit: tema 1",
+    "plan -> xdebug: tema 2",
+    "phpunit -> enough",
+    "xdebug -> enough",
+    "enough -> write: sí",
+    "enough -> plan: no",
+    "write -> end"
+  ]
+}

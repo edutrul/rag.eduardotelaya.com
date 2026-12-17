@@ -1,0 +1,116 @@
+{
+  "type": "architecture",
+  "direction": "right",
+  "title": "Arquitectura: ejemplo",
+  "description": "Los mismos componentes, con los modelos y datos de la demo.",
+  "nodes": [
+    {
+      "id": "reader",
+      "label": "Lector",
+      "kind": "user"
+    },
+    {
+      "id": "page",
+      "label": "Página de la demo",
+      "kind": "client",
+      "source": "app/static/app.js",
+      "note": "localhost:8010"
+    },
+    {
+      "id": "blogsearch",
+      "label": "Buscador del blog",
+      "kind": "client",
+      "note": "eduardotelaya.com"
+    },
+    {
+      "id": "api",
+      "label": "FastAPI",
+      "kind": "gateway",
+      "note": "/rag, /agentic-rag, /adaptive-rag, /evaluated-rag",
+      "source": "app/api/answers.py"
+    },
+    {
+      "id": "workflows",
+      "label": "Grafos de LangGraph",
+      "note": "4 grafos, también en Studio",
+      "source": "app/workflow/graphs"
+    },
+    {
+      "id": "services",
+      "label": "Servicios",
+      "note": "Buscar, redactar, evaluar, elegir",
+      "source": "app/services"
+    },
+    {
+      "id": "db",
+      "label": "PostgreSQL + pgvector",
+      "kind": "database",
+      "note": "292 fragmentos, 1024 números cada uno",
+      "source": "app/persistence/models.py"
+    },
+    {
+      "id": "ollama",
+      "label": "Ollama",
+      "kind": "service",
+      "note": "qwen3:8b y qwen3-embedding:0.6b"
+    },
+    {
+      "id": "posts",
+      "label": "Artículos de Jekyll",
+      "kind": "storage",
+      "note": "57 artículos en Markdown"
+    },
+    {
+      "id": "ingestion",
+      "label": "Ingesta",
+      "kind": "function",
+      "note": "Cortar, vectorizar y guardar",
+      "source": "app/ingestion/load.py"
+    },
+    {
+      "id": "langsmith",
+      "label": "LangSmith",
+      "kind": "external",
+      "note": "Cada paso, con tiempo y tokens"
+    }
+  ],
+  "groups": [
+    {
+      "id": "app",
+      "label": "Aplicación",
+      "children": [
+        "api",
+        "workflows",
+        "services"
+      ]
+    }
+  ],
+  "edges": [
+    "reader -> page: pregunta",
+    "reader -> blogsearch: pregunta",
+    "page -> api: HTTPS",
+    "blogsearch -> api: HTTPS",
+    "api -> workflows: pregunta",
+    "workflows -> services: cada nodo",
+    "services -> db: distancia coseno",
+    "services -> ollama: prompts",
+    "workflows ~> langsmith: trazas",
+    {
+      "from": "posts",
+      "to": "ingestion",
+      "label": "nuevos o editados",
+      "style": "data"
+    },
+    {
+      "from": "ingestion",
+      "to": "db",
+      "label": "fragmentos + vectores",
+      "style": "data"
+    },
+    {
+      "from": "ingestion",
+      "to": "ollama",
+      "label": "vectorizar"
+    }
+  ]
+}
