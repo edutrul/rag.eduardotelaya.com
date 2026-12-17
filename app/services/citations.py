@@ -5,7 +5,7 @@ from collections.abc import Iterable
 
 from pydantic import BaseModel
 
-from app.retrieval import SearchResult
+from app.services.retrieval import SearchResult
 
 CITATION = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
 
@@ -25,9 +25,7 @@ def format_sources(chunks: Iterable[SearchResult]) -> str:
     )
 
 
-def resolve_citations(
-    answer: str, chunks: Iterable[SearchResult]
-) -> tuple[str, list[Reference]]:
+def resolve_citations(answer: str, chunks: Iterable[SearchResult]) -> tuple[str, list[Reference]]:
     """Replace cited chunk ids with post numbers, and list the posts that were cited."""
     chunks_by_id = {chunk.id: chunk for chunk in chunks}
     references: dict[str, Reference] = {}

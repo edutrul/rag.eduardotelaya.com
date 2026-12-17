@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Traditional and Agentic RAG over eduardotelaya.com blog posts"
 requires-python = ">=3.12"
 dependencies = [
+    "alembic",
     "fastapi",
     "uvicorn",
     "httpx",
@@ -16,6 +17,7 @@ dependencies = [
     "pydantic",
     "python-dotenv",
     "pyyaml",
+    "sqlalchemy>=2",
 ]
 
 [dependency-groups]

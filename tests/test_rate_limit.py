@@ -1,8 +1,8 @@
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 
+from app.api.rate_limit import RateLimit
 from app.main import app
-from app.rate_limit import RateLimit
 
 
 def test_requests_over_the_limit_are_rejected():
