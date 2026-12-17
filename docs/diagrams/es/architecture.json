@@ -1,0 +1,115 @@
+{
+  "type": "architecture",
+  "direction": "right",
+  "title": "Arquitectura",
+  "description": "Cómo una pregunta se convierte en una respuesta con enlaces.",
+  "nodes": [
+    {
+      "id": "reader",
+      "label": "Lector",
+      "kind": "user"
+    },
+    {
+      "id": "page",
+      "label": "Página de la demo",
+      "kind": "client",
+      "source": "app/static/app.js"
+    },
+    {
+      "id": "blogsearch",
+      "label": "Buscador del blog",
+      "kind": "client",
+      "note": "eduardotelaya.com"
+    },
+    {
+      "id": "api",
+      "label": "FastAPI",
+      "kind": "gateway",
+      "note": "Una ruta por estrategia",
+      "source": "app/api/answers.py"
+    },
+    {
+      "id": "workflows",
+      "label": "Grafos de LangGraph",
+      "note": "Clásico, agéntico, con juez y adaptativo",
+      "source": "app/workflow/graphs"
+    },
+    {
+      "id": "services",
+      "label": "Servicios",
+      "note": "Buscar, redactar, evaluar, elegir",
+      "source": "app/services"
+    },
+    {
+      "id": "db",
+      "label": "PostgreSQL + pgvector",
+      "kind": "database",
+      "note": "Texto y vectores",
+      "source": "app/persistence/models.py"
+    },
+    {
+      "id": "ollama",
+      "label": "Ollama",
+      "kind": "service",
+      "note": "Qwen y el modelo de embeddings"
+    },
+    {
+      "id": "posts",
+      "label": "Artículos de Jekyll",
+      "kind": "storage",
+      "note": "Archivos Markdown"
+    },
+    {
+      "id": "ingestion",
+      "label": "Ingesta",
+      "kind": "function",
+      "note": "Cortar, vectorizar y guardar",
+      "source": "app/ingestion/load.py"
+    },
+    {
+      "id": "langsmith",
+      "label": "LangSmith",
+      "kind": "external",
+      "note": "Trazas y evaluación"
+    }
+  ],
+  "groups": [
+    {
+      "id": "app",
+      "label": "Aplicación",
+      "children": [
+        "api",
+        "workflows",
+        "services"
+      ]
+    }
+  ],
+  "edges": [
+    "reader -> page: pregunta",
+    "reader -> blogsearch: pregunta",
+    "page -> api: HTTPS",
+    "blogsearch -> api: HTTPS",
+    "api -> workflows: pregunta",
+    "workflows -> services: cada nodo",
+    "services -> db: distancia coseno",
+    "services -> ollama: prompts",
+    "workflows ~> langsmith: trazas",
+    {
+      "from": "posts",
+      "to": "ingestion",
+      "label": "nuevos o editados",
+      "style": "data"
+    },
+    {
+      "from": "ingestion",
+      "to": "db",
+      "label": "fragmentos + vectores",
+      "style": "data"
+    },
+    {
+      "from": "ingestion",
+      "to": "ollama",
+      "label": "vectorizar"
+    }
+  ]
+}

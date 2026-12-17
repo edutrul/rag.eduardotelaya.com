@@ -1,0 +1,43 @@
+{
+  "type": "workflow",
+  "direction": "right",
+  "title": "RAG agéntico",
+  "description": "El modelo elige el siguiente paso: buscar otra vez o responder.",
+  "steps": [
+    {
+      "id": "start",
+      "label": "Pregunta",
+      "kind": "start"
+    },
+    {
+      "id": "agent",
+      "label": "Agente",
+      "note": "Qwen lee la pregunta y los resultados",
+      "source": "app/workflow/nodes/agent.py"
+    },
+    {
+      "id": "enough",
+      "label": "¿Ya es suficiente?",
+      "kind": "decision",
+      "source": "app/workflow/nodes/agent.py"
+    },
+    {
+      "id": "tools",
+      "label": "Buscar en el blog",
+      "note": "Una o más búsquedas, hasta 3 rondas",
+      "source": "app/tools/search.py"
+    },
+    {
+      "id": "end",
+      "label": "Respuesta con enlaces",
+      "kind": "end"
+    }
+  ],
+  "edges": [
+    "start -> agent",
+    "agent -> enough",
+    "enough -> tools: no",
+    "tools -> agent: resultados",
+    "enough -> end: sí"
+  ]
+}
