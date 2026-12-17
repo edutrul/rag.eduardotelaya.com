@@ -6,6 +6,40 @@ built with FastAPI, LangGraph, PostgreSQL with pgvector, and Qwen.
 See [SPEC.md](SPEC.md) for the architecture and API. Work is tracked in
 [edutrul/edutrul](https://github.com/edutrul/edutrul/issues).
 
+## Architecture
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.svg">
+  <img alt="Readers ask from the demo page or the blog search. FastAPI sends the question to a LangGraph workflow, whose services use Ollama and PostgreSQL with pgvector. Ingestion loads the blog posts, and LangSmith records traces." src="docs/diagrams/architecture-light.svg">
+</picture>
+
+[Open it full screen](https://rag.eduardotelaya.com/static/diagrams/architecture.html)
+
+## Strategies
+
+**Adaptive RAG** lets a router choose: Traditional RAG always searches once, and Agentic RAG lets the
+model search again until it can answer.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/strategies-dark.svg">
+  <img alt="A router sends questions about one topic to retrieve and generate, and questions about several topics to an agent that can call the search tool up to three rounds." src="docs/diagrams/strategies-light.svg">
+</picture>
+
+[Open it full screen](https://rag.eduardotelaya.com/static/diagrams/strategies.html)
+
+**RAG + Judge** checks each answer against its sources before showing it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/judge-dark.svg">
+  <img alt="After retrieve and generate, the judge approves the answer, asks for a new one up to three times, or refuses when the sources are not enough." src="docs/diagrams/judge-light.svg">
+</picture>
+
+[Open it full screen](https://rag.eduardotelaya.com/static/diagrams/judge.html)
+
+To change a diagram, edit its JSON in `docs/diagrams/` and render it with
+[Trazo](https://github.com/heidenber/trazo): `trazo make docs/diagrams/judge.json`. Its Export menu
+creates the SVG files.
+
 ## Run locally
 
 Requires [uv](https://docs.astral.sh/uv/), Docker and [Ollama](https://ollama.com).
