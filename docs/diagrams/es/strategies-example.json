@@ -5,16 +5,14 @@
   "description": "Dos preguntas reales y el camino que eligió el router.",
   "steps": [
     {
-      "id": "one",
-      "label": "¿Cómo hago pruebas automáticas?",
-      "kind": "start",
-      "detail": "¿Cómo hago pruebas automáticas en Drupal?"
+      "id": "two",
+      "label": "Pregunta B",
+      "note": "¿Cómo configuro PHPUnit en Drupal y cómo activo Xdebug en PhpStorm?"
     },
     {
-      "id": "two",
-      "label": "¿PHPUnit y Xdebug?",
-      "kind": "start",
-      "detail": "¿Cómo configuro PHPUnit en Drupal y cómo activo Xdebug en PhpStorm?"
+      "id": "one",
+      "label": "Pregunta A",
+      "note": "¿Cómo hago pruebas automáticas en Drupal?"
     },
     {
       "id": "route",
@@ -24,33 +22,40 @@
       "source": "app/services/router.py"
     },
     {
-      "id": "classic",
-      "label": "RAG clásico",
-      "kind": "subprocess",
-      "note": "1 búsqueda, cita 2 artículos",
-      "detail": "Más rápido: una búsqueda y una redacción.",
-      "source": "app/workflow/graphs/traditional.py"
-    },
-    {
       "id": "agentic",
       "label": "RAG agéntico",
       "kind": "subprocess",
-      "note": "2 búsquedas, cita 3 artículos",
+      "note": "2 búsquedas: PHPUnit y Xdebug",
       "detail": "Más completo: una búsqueda por tema.",
       "source": "app/workflow/graphs/agentic.py"
     },
     {
-      "id": "end",
-      "label": "Respuesta con enlaces",
-      "kind": "end"
+      "id": "classic",
+      "label": "RAG clásico",
+      "kind": "subprocess",
+      "note": "1 búsqueda con la pregunta completa",
+      "detail": "Más rápido: una búsqueda y una redacción.",
+      "source": "app/workflow/graphs/traditional.py"
+    },
+    {
+      "id": "end_two",
+      "label": "Respuesta B",
+      "note": "PHPUnit: copia phpunit.xml.dist [1]… Xdebug: ddev xdebug enable [3]…",
+      "detail": "La respuesta, resumida. PHPUnit: copia phpunit.xml.dist como phpunit.xml [1] y ejecuta vendor/bin/phpunit [2]. Xdebug: ejecuta ddev xdebug enable y usa el puerto 9003 en PhpStorm [3]. Los números son enlaces: [1] How to Write Your First Functional Test in Drupal 10; [2] Configure PHPUnit and test types in Drupal; [3] Enable Xdebug in DDEV and configure PhpStorm."
+    },
+    {
+      "id": "end_one",
+      "label": "Respuesta A",
+      "note": "1. Configura PHPUnit con DDEV [1]  2. Crea los archivos de prueba…",
+      "detail": "La respuesta, resumida: 1. Configura PHPUnit en Drupal con DDEV [1]. 2. Crea la estructura de archivos. 3. Ejecuta las pruebas con phpunit [2]. Los números son enlaces: [1] Configure PHPUnit and test types in Drupal; [2] How to Write Your First Functional Test in Drupal 10."
     }
   ],
   "edges": [
-    "one -> route",
     "two -> route",
-    "route -> classic: un tema",
-    "route -> agentic: dos temas",
-    "classic -> end",
-    "agentic -> end"
+    "one -> route",
+    "route -> agentic: B, dos temas",
+    "route -> classic: A, un tema",
+    "agentic -> end_two",
+    "classic -> end_one"
   ]
 }
