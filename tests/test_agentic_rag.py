@@ -2,10 +2,14 @@ import pytest
 from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage
 
-from app import agentic_rag
-from app.main import app, database_is_ready, models_are_ready
-from app.rag import NOT_COVERED
-from app.retrieval import SearchResult
+from app.api.health import database_is_ready, models_are_ready
+from app.main import app
+from app.services.generation import NOT_COVERED
+from app.services.retrieval import SearchResult
+from app.tools import search as search_tool
+from app.workflow.graphs.agentic import agentic_rag_graph
+from app.workflow.nodes import agent
+from app.workflow.state import list_searches
 
 CHUNK = SearchResult(id=1, title="Post", url="/post", section="", content="Texto")
 
@@ -23,22 +27,22 @@ class FakeModel:
 
 
 def run(monkeypatch, with_tools: FakeModel, without_tools: FakeModel, chunks: list):
-    monkeypatch.setattr(agentic_rag, "llm_with_tools", with_tools)
-    monkeypatch.setattr(agentic_rag, "llm", without_tools)
-    monkeypatch.setattr(agentic_rag, "search_blogs", lambda query, limit: chunks)
-    return agentic_rag.agentic_rag_graph.invoke({"messages": [("human", "¿Pregunta?")]})
+    monkeypatch.setattr(agent, "llm_with_tools", with_tools)
+    monkeypatch.setattr(agent, "llm", without_tools)
+    monkeypatch.setattr(search_tool, "search_blogs", lambda query, limit: chunks)
+    return agentic_rag_graph.invoke({"messages": [("human", "¿Pregunta?")]})
 
 
 def test_the_agent_must_answer_after_the_last_round(monkeypatch):
     always_searches = FakeModel(search=True)
     state = run(monkeypatch, always_searches, FakeModel("Respuesta [1]"), [CHUNK])
-    assert always_searches.calls == agentic_rag.MAX_SEARCH_ROUNDS
+    assert always_searches.calls == agent.MAX_SEARCH_ROUNDS
     assert state["messages"][-1].text == "Respuesta [1]"
 
 
 def test_a_skipped_search_falls_back_to_the_question(monkeypatch):
     state = run(monkeypatch, FakeModel("Respuesta"), FakeModel(), [CHUNK])
-    assert agentic_rag.list_searches(state) == ["¿Pregunta?"]
+    assert list_searches(state) == ["¿Pregunta?"]
     assert state["messages"][-1].text == "Respuesta"
 
 

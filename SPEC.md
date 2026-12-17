@@ -6,7 +6,7 @@ Traditional RAG (a fixed pipeline) and Agentic RAG (the model decides what to se
 ## Architecture
 
 ```
-Jekyll posts -> ingest -> PostgreSQL + pgvector
+Jekyll posts -> ingestion -> PostgreSQL + pgvector
                                |
                          search_blogs(query)
                           /            \
@@ -18,6 +18,7 @@ Jekyll posts -> ingest -> PostgreSQL + pgvector
 - **Retrieval:** exact cosine distance for semantic search, and PostgreSQL full-text
   search for lexical search. There is no approximate index: the blog is small enough to
   scan every chunk.
+- **Database:** SQLAlchemy describes the table and builds the queries. Alembic keeps its versions.
 - **Tracing:** LangSmith records each node, model call and tool call.
 
 ## API

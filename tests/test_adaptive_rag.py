@@ -1,9 +1,11 @@
 import pytest
 from langchain_core.messages import AIMessage
 
-from app import adaptive_rag
-from app.adaptive_rag import Route, adaptive_rag_graph, choose_strategy
-from app.main import models_are_ready
+from app.api.health import models_are_ready
+from app.services import router
+from app.services.router import Route, pick_strategy
+from app.workflow.graphs.adaptive import adaptive_rag_graph
+from app.workflow.nodes import strategy as strategy_nodes
 
 
 class FakeGraph:
@@ -21,9 +23,9 @@ def test_only_the_chosen_strategy_runs(monkeypatch, strategy):
         "traditional": FakeGraph({"answer": "From traditional", "chunks": []}),
         "agentic": FakeGraph({"messages": [AIMessage("From agentic")]}),
     }
-    monkeypatch.setattr(adaptive_rag, "rag_graph", graphs["traditional"])
-    monkeypatch.setattr(adaptive_rag, "agentic_rag_graph", graphs["agentic"])
-    monkeypatch.setattr(adaptive_rag, "router", FakeGraph(Route(strategy=strategy)))
+    monkeypatch.setattr(strategy_nodes, "rag_graph", graphs["traditional"])
+    monkeypatch.setattr(strategy_nodes, "agentic_rag_graph", graphs["agentic"])
+    monkeypatch.setattr(router, "router", FakeGraph(Route(strategy=strategy)))
 
     state = adaptive_rag_graph.invoke({"question": "Question?"})
 
@@ -43,4 +45,4 @@ def test_only_the_chosen_strategy_runs(monkeypatch, strategy):
     ],
 )
 def test_the_router_picks_a_suitable_strategy(question, expected):
-    assert choose_strategy({"question": question})["route"].strategy == expected
+    assert pick_strategy(question).strategy == expected

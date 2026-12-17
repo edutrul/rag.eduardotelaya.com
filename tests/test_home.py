@@ -3,6 +3,7 @@ from dataclasses import replace
 from fastapi.testclient import TestClient
 
 from app import main
+from app.api import answers
 from app.config import settings
 
 client = TestClient(main.app)
@@ -18,7 +19,9 @@ def test_home_assets_are_served():
 
 
 def test_online_demo_only_offers_traditional_rag(monkeypatch):
-    monkeypatch.setattr(main, "settings", replace(settings, traditional_only=True))
+    small_model = replace(settings, traditional_only=True)
+    monkeypatch.setattr(main, "settings", small_model)
+    monkeypatch.setattr(answers, "settings", small_model)
     assert 'data-traditional-only="true"' in client.get("/").text
     for mode in ("agentic-rag", "evaluated-rag", "adaptive-rag"):
         assert client.post(f"/{mode}", json={"question": "Hola"}).status_code == 404

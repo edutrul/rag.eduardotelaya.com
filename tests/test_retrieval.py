@@ -3,8 +3,9 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app, database_is_ready, models_are_ready
-from app.retrieval import search_blogs
+from app.api.health import database_is_ready, models_are_ready
+from app.main import app
+from app.services.retrieval import search_blogs
 
 pytestmark = pytest.mark.skipif(
     not (database_is_ready() and models_are_ready()), reason="needs PostgreSQL and Ollama"

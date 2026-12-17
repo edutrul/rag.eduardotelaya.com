@@ -10,7 +10,6 @@ BLOG_URL = "https://eduardotelaya.com"
 MAX_CHUNK_CHARS = 1200
 
 FRONT_MATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*\n(.*)\Z", re.DOTALL)
-TITLE_HEADING = re.compile(r"\s*#\s+(.+)")
 HEADING = re.compile(r"^#{1,6}\s+(.+?)[\s#:]*$")
 STYLE_BLOCK = re.compile(r"<style.*?</style>", re.DOTALL)
 EMBED_TAGS = re.compile(r"</?(?:div|iframe)\b[^>]*>")
@@ -39,10 +38,8 @@ def parse_post(path: Path) -> Post:
     meta = yaml.safe_load(match[1])
     # Like Jekyll, fall back to the date in the filename.
     published_at = str(meta.get("date", path.stem))[:10]
-    # Like the blog, prefer a heading at the top of the post over the front matter title.
-    heading = TITLE_HEADING.match(match[2])
     return Post(
-        title=heading[1].strip() if heading else meta["title"],
+        title=meta["title"],
         url=BLOG_URL + build_path(path, meta, published_at),
         language="es" if str(meta["language"]).startswith("es") else "en",
         published_at=published_at,

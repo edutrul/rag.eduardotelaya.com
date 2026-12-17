@@ -1,5 +1,5 @@
-from app.citations import list_posts, resolve_citations
-from app.retrieval import SearchResult
+from app.services.citations import list_posts, resolve_citations
+from app.services.retrieval import SearchResult
 
 
 def chunk(id_: int, url: str) -> SearchResult:

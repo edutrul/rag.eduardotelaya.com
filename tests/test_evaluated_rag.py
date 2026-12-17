@@ -1,9 +1,12 @@
 import pytest
 
-from app import evaluated_rag, rag
-from app.evaluated_rag import MAX_REGENERATIONS, Evaluation, evaluated_rag_graph
-from app.rag import NOT_COVERED
-from app.retrieval import SearchResult
+from app.services import generation, judge
+from app.services.generation import NOT_COVERED
+from app.services.judge import Evaluation
+from app.services.retrieval import SearchResult
+from app.workflow.graphs.evaluated import evaluated_rag_graph
+from app.workflow.nodes import retrieve
+from app.workflow.nodes.evaluate import MAX_REGENERATIONS
 
 CHUNK = SearchResult(id=1, title="Post", url="/post", section="", content="Texto")
 FEEDBACK = "The answer needs a source for its claim."
@@ -30,9 +33,9 @@ class FakeWriter:
 def run(monkeypatch):
     def _run(*statuses: str, chunks=(CHUNK,)):
         writer = FakeWriter()
-        monkeypatch.setattr(rag, "search_blogs", lambda question, limit: list(chunks))
-        monkeypatch.setattr(rag, "llm", writer)
-        monkeypatch.setattr(evaluated_rag, "judge", FakeJudge(*statuses))
+        monkeypatch.setattr(retrieve, "search_blogs", lambda question, limit: list(chunks))
+        monkeypatch.setattr(generation, "llm", writer)
+        monkeypatch.setattr(judge, "judge", FakeJudge(*statuses))
         return evaluated_rag_graph.invoke({"question": "Question?"}), writer
 
     return _run

@@ -1,4 +1,4 @@
-from app.blog import MAX_CHUNK_CHARS, chunk_by_heading, parse_post
+from app.ingestion.blog import MAX_CHUNK_CHARS, chunk_by_heading, parse_post
 
 POST = """---
 title: "Hola RAG"
@@ -29,14 +29,6 @@ def test_permalink_overrides_the_generated_url(tmp_path):
     path = tmp_path / "2026-01-02-hola-rag.md"
     path.write_text(POST.replace("language: es", "language: es\npermalink: /hola/"))
     assert parse_post(path).url == "https://eduardotelaya.com/hola/"
-
-
-def test_top_heading_replaces_the_front_matter_title(tmp_path):
-    path = tmp_path / "2026-01-02-hola-rag.md"
-    path.write_text(POST.replace("</div>\n", "</div>\n\n## Sección\n"), encoding="utf-8")
-    assert parse_post(path).title == "Hola RAG"
-    path.write_text("---\ntitle: TEST\nlanguage: es\ncategories: [arte]\n---\n\n# Hola\n\nTexto")
-    assert parse_post(path).title == "Hola"
 
 
 def test_each_heading_starts_a_chunk():
