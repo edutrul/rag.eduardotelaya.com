@@ -1,68 +1,89 @@
 {
-  "type": "workflow",
+  "type": "architecture",
   "direction": "right",
   "title": "RAG agéntico: ejemplo",
   "description": "Datos de una ejecución real: una pregunta con dos temas.",
-  "steps": [
+  "nodes": [
     {
       "id": "start",
       "label": "Pregunta",
+      "kind": "user",
       "note": "¿Cómo configuro PHPUnit en Drupal y cómo activo Xdebug en PhpStorm?"
     },
     {
       "id": "plan",
       "label": "Agente",
-      "note": "Ve dos temas y pide dos búsquedas",
-      "detail": "qwen3:8b recibe la pregunta y una herramienta: buscar en el blog. El modelo decide qué texto buscar.",
+      "kind": "service",
+      "note": "qwen3:8b ve dos temas y pide dos búsquedas",
       "source": "app/workflow/nodes/agent.py"
     },
     {
-      "id": "phpunit",
-      "label": "Busca",
+      "id": "s1",
+      "label": "Buscar",
+      "kind": "database",
       "note": "“configurar PHPUnit en Drupal”",
       "source": "app/tools/search.py"
     },
     {
-      "id": "xdebug",
-      "label": "Busca",
+      "id": "a1",
+      "label": "4 fragmentos",
+      "kind": "storage",
+      "note": "Configure PHPUnit 0,832 First Functional Test 0,807 …"
+    },
+    {
+      "id": "s2",
+      "label": "Buscar",
+      "kind": "database",
       "note": "“activar Xdebug en PhpStorm”",
       "source": "app/tools/search.py"
     },
     {
-      "id": "r1",
-      "label": "Encuentra 4 fragmentos",
-      "note": "Configure PHPUnit 0,832 First Functional Test 0,807 …",
-      "detail": "Los cuatro: Configure PHPUnit and test types in Drupal 0,832 y 0,775; How to Write Your First Functional Test in Drupal 10 0,807; My first Drupal Kernel test 0,751."
-    },
-    {
-      "id": "r2",
-      "label": "Encuentra 4 fragmentos",
-      "note": "Enable Xdebug in DDEV 0,863 · 0,848 · …",
-      "detail": "Los cuatro son secciones del mismo artículo: Enable Xdebug in DDEV and configure PhpStorm, con 0,863, 0,848, 0,845 y 0,811."
+      "id": "b1",
+      "label": "4 fragmentos",
+      "kind": "storage",
+      "note": "Enable Xdebug in DDEV 0,863 · 0,848 …"
     },
     {
       "id": "enough",
-      "label": "¿Ya es suficiente?",
-      "kind": "decision",
-      "detail": "El mismo agente lee los 8 fragmentos. Si falta algo, busca otra vez, hasta 3 rondas. Aquí bastó con una.",
+      "label": "Agente",
+      "kind": "service",
+      "note": "Lee los 8 fragmentos. ¿Ya es suficiente?",
       "source": "app/workflow/nodes/agent.py"
     },
     {
       "id": "end",
       "label": "Respuesta",
-      "note": "PHPUnit: copia phpunit.xml.dist [1]… Xdebug: ddev xdebug enable [3]…",
-      "detail": "La respuesta, resumida. PHPUnit: copia phpunit.xml.dist como phpunit.xml [1] y ejecuta vendor/bin/phpunit [2]. Xdebug: ejecuta ddev xdebug enable y usa el puerto 9003 en PhpStorm [3]. Los números son enlaces: [1] How to Write Your First Functional Test in Drupal 10; [2] Configure PHPUnit and test types in Drupal; [3] Enable Xdebug in DDEV and configure PhpStorm."
+      "kind": "client",
+      "note": "PHPUnit: copia phpunit.xml.dist [1]… Xdebug: ddev xdebug enable [3]… Los números son enlaces: [1] How to Write Your First Functional Test in Drupal 10; [2] Configure PHPUnit and test types in Drupal; [3] Enable Xdebug in DDEV and configure PhpStorm."
+    }
+  ],
+  "groups": [
+    {
+      "id": "t1",
+      "label": "Tema 1: PHPUnit",
+      "children": [
+        "s1",
+        "a1"
+      ]
+    },
+    {
+      "id": "t2",
+      "label": "Tema 2: Xdebug",
+      "children": [
+        "s2",
+        "b1"
+      ]
     }
   ],
   "edges": [
     "start -> plan",
-    "plan -> phpunit: tema 1",
-    "plan -> xdebug: tema 2",
-    "phpunit -> r1",
-    "xdebug -> r2",
-    "r1 -> enough",
-    "r2 -> enough",
+    "plan -> s1",
+    "plan -> s2",
+    "s1 -> a1",
+    "s2 -> b1",
+    "t1 -> enough",
+    "t2 -> enough",
     "enough -> end: sí",
-    "enough -> plan: no"
+    "enough ~> plan: no"
   ]
 }

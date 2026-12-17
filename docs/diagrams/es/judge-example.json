@@ -1,13 +1,74 @@
 {
-  "type": "workflow",
+  "type": "architecture",
   "direction": "right",
   "title": "RAG con juez: ejemplo",
   "description": "Una pregunta que está en el blog y otra que no.",
-  "lanes": [
+  "nodes": [
+    {
+      "id": "in_start",
+      "label": "Pregunta",
+      "kind": "user",
+      "note": "¿Cómo hago pruebas automáticas en Drupal?"
+    },
+    {
+      "id": "in_search",
+      "label": "Buscar",
+      "kind": "database",
+      "note": "Configure PHPUnit 0,656 First Functional Test 0,634 …",
+      "source": "app/workflow/nodes/retrieve.py"
+    },
+    {
+      "id": "in_write",
+      "label": "Redactar",
+      "kind": "service",
+      "note": "1. Configura PHPUnit con DDEV [1] 2. Crea los archivos de prueba… 3. Ejecuta las pruebas con phpunit [2]. Los números son enlaces: [1] Configure PHPUnit and test types in Drupal; [2] How to Write Your First Functional Test in Drupal 10.",
+      "source": "app/workflow/nodes/generate.py"
+    },
+    {
+      "id": "in_judge",
+      "label": "Juez: aprobada",
+      "kind": "gateway",
+      "note": "“Las fuentes respaldan los pasos…”",
+      "source": "app/services/judge.py"
+    },
+    {
+      "id": "in_end",
+      "label": "Respuesta",
+      "kind": "client",
+      "note": "Se muestra con sus 2 enlaces"
+    },
+    {
+      "id": "out_start",
+      "label": "Pregunta",
+      "kind": "user",
+      "note": "¿Cuál es la capital de Australia?"
+    },
+    {
+      "id": "out_search",
+      "label": "Buscar",
+      "kind": "database",
+      "note": "0 fragmentos: ninguno llega al mínimo, 0,4",
+      "source": "app/services/retrieval.py"
+    },
+    {
+      "id": "out_judge",
+      "label": "Juez: sin evidencia",
+      "kind": "gateway",
+      "note": "No hay fuentes que revisar",
+      "source": "app/services/judge.py"
+    },
+    {
+      "id": "out_end",
+      "label": "Respuesta",
+      "kind": "client",
+      "note": "“No encontré información sobre eso en el blog.”"
+    }
+  ],
+  "groups": [
     {
       "id": "inside",
       "label": "Está en el blog",
-      "steps": [
+      "children": [
         "in_start",
         "in_search",
         "in_write",
@@ -18,68 +79,12 @@
     {
       "id": "outside",
       "label": "No está en el blog",
-      "steps": [
+      "children": [
         "out_start",
         "out_search",
         "out_judge",
         "out_end"
       ]
-    }
-  ],
-  "steps": [
-    {
-      "id": "in_start",
-      "label": "Pregunta",
-      "note": "¿Cómo hago pruebas automáticas en Drupal?"
-    },
-    {
-      "id": "in_search",
-      "label": "Buscar",
-      "note": "Configure PHPUnit 0,656 First Functional Test 0,634 …",
-      "detail": "Los cinco fragmentos: Configure PHPUnit and test types in Drupal 0,656; How to Write Your First Functional Test in Drupal 10 0,634; How to Write Your First Functional Test in Drupal 10, sección Run the Test 0,611; Drupal AI Production Workflows with Skills 0,590; I stopped using AI as a chatbot. Here's the system I built instead 0,577.",
-      "source": "app/workflow/nodes/retrieve.py"
-    },
-    {
-      "id": "in_write",
-      "label": "Generar",
-      "note": "1. Configura PHPUnit con DDEV [1]  2. Crea los archivos de prueba…",
-      "detail": "La respuesta, resumida: 1. Configura PHPUnit en Drupal con DDEV [1]. 2. Crea la estructura de archivos. 3. Ejecuta las pruebas con phpunit [2]. Los números son enlaces: [1] Configure PHPUnit and test types in Drupal; [2] How to Write Your First Functional Test in Drupal 10.",
-      "source": "app/workflow/nodes/generate.py"
-    },
-    {
-      "id": "in_judge",
-      "label": "Juez: aprobada",
-      "note": "“Las fuentes respaldan los pasos…”",
-      "detail": "Otra llamada a qwen3:8b compara la respuesta con las fuentes. Si encuentra un error, pide corregirla, hasta 3 veces.",
-      "source": "app/services/judge.py"
-    },
-    {
-      "id": "in_end",
-      "label": "Se muestra",
-      "kind": "end"
-    },
-    {
-      "id": "out_start",
-      "label": "Pregunta",
-      "note": "¿Cuál es la capital de Australia?"
-    },
-    {
-      "id": "out_search",
-      "label": "Buscar",
-      "note": "0 fragmentos: ninguno llega al mínimo, 0,4",
-      "source": "app/services/retrieval.py"
-    },
-    {
-      "id": "out_judge",
-      "label": "Juez: sin evidencia",
-      "note": "No hay fuentes que revisar",
-      "source": "app/services/judge.py"
-    },
-    {
-      "id": "out_end",
-      "label": "Respuesta",
-      "note": "“No encontré información sobre eso en el blog.”",
-      "detail": "El modelo seguramente sabe la capital, pero el RAG solo responde con lo que está en el blog."
     }
   ],
   "edges": [
