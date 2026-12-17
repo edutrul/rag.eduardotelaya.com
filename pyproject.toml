@@ -21,7 +21,11 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest", "ruff"]
+dev = [
+    "langgraph-cli[inmem]>=0.5.2",
+    "pytest",
+    "ruff",
+]
 
 [tool.uv]
 package = false

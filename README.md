@@ -86,6 +86,16 @@ migrations/        Database versions (Alembic)
 A question travels `api -> graph -> node -> service -> query -> PostgreSQL`. Nodes know nothing
 about SQL, and queries know nothing about LangGraph.
 
+## See the graphs run
+
+```bash
+uv run langgraph dev
+```
+
+This opens LangGraph Studio with the four graphs in `langgraph.json`, where each node lights up as it
+runs. Use Chrome and sign in to LangSmith. Every run, from Studio or from the demo page, also saves
+its trace in the `rag` project of LangSmith.
+
 ## Change the database
 
 Edit `app/persistence/models.py`, let Alembic propose the migration, and review it before applying:

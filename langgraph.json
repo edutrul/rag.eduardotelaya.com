@@ -1,0 +1,10 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "traditional-rag": "./app/workflow/graphs/traditional.py:rag_graph",
+    "agentic-rag": "./app/workflow/graphs/agentic.py:agentic_rag_graph",
+    "evaluated-rag": "./app/workflow/graphs/evaluated.py:evaluated_rag_graph",
+    "adaptive-rag": "./app/workflow/graphs/adaptive.py:adaptive_rag_graph"
+  },
+  "env": ".env"
+}

@@ -10,9 +10,9 @@ from langgraph.graph import END, START, StateGraph
 from app.workflow.nodes.evaluate import evaluate, refuse, route_after_evaluation
 from app.workflow.nodes.generate import generate, regenerate
 from app.workflow.nodes.retrieve import retrieve
-from app.workflow.state import EvaluatedState
+from app.workflow.state import EvaluatedState, Question
 
-builder = StateGraph(EvaluatedState)
+builder = StateGraph(EvaluatedState, input_schema=Question)
 builder.add_node("retrieve", retrieve)
 builder.add_node("generate", generate)
 builder.add_node("evaluate", evaluate)

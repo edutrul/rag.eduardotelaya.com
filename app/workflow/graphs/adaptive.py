@@ -7,9 +7,9 @@ START -> choose_strategy -> traditional -> END
 from langgraph.graph import END, START, StateGraph
 
 from app.workflow.nodes.strategy import agentic, choose_strategy, route_after_choice, traditional
-from app.workflow.state import AdaptiveState
+from app.workflow.state import AdaptiveState, Question
 
-builder = StateGraph(AdaptiveState)
+builder = StateGraph(AdaptiveState, input_schema=Question)
 builder.add_node("choose_strategy", choose_strategy)
 builder.add_node("traditional", traditional)
 builder.add_node("agentic", agentic)
