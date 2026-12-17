@@ -4,10 +4,13 @@ import psycopg
 from pgvector.psycopg import register_vector
 
 from app.config import settings
+from app.llm import embedding_profile
 
+# Loading the posts recreates the table, because the vector size depends on the model.
 # Each row is indexed for text search in its own language, so stemming works for both.
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS chunks (
+SCHEMA = f"""
+DROP TABLE IF EXISTS chunks;
+CREATE TABLE chunks (
     id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     title        text NOT NULL,
     url          text NOT NULL,
@@ -15,7 +18,7 @@ CREATE TABLE IF NOT EXISTS chunks (
     language     text NOT NULL,
     published_at date NOT NULL,
     content      text NOT NULL,
-    embedding    vector(1024) NOT NULL,
+    embedding    vector({embedding_profile.dimensions}) NOT NULL,
     search_text  tsvector GENERATED ALWAYS AS (
         CASE language
             WHEN 'es' THEN to_tsvector('spanish', title || ' ' || section || ' ' || content)
@@ -23,7 +26,7 @@ CREATE TABLE IF NOT EXISTS chunks (
         END
     ) STORED
 );
-CREATE INDEX IF NOT EXISTS chunks_search_text ON chunks USING gin (search_text);
+CREATE INDEX chunks_search_text ON chunks USING gin (search_text);
 """
 
 

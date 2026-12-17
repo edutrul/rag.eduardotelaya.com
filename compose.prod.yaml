@@ -1,5 +1,6 @@
 # Online demo behind the server's Caddy proxy. Memory limits protect its other services.
-# Ollama runs elsewhere: the server has no GPU and not enough free memory for the models.
+# It shares the Ollama container and the two small models of medDiscover.
+# Both must use the same context size, or Ollama reloads the model on every switch.
 name: rag
 
 services:
@@ -10,10 +11,15 @@ services:
     mem_limit: 512m
     environment:
       DATABASE_URL: postgresql://rag:${POSTGRES_PASSWORD:?}@db:5432/rag
-      OLLAMA_URL: ${OLLAMA_URL:?}
-      LLM_MODEL: ${LLM_MODEL:-qwen3:8b}
-      LLM_CONTEXT: ${LLM_CONTEXT:-16384}
-      ANSWERS_PER_MINUTE: 6
+      OLLAMA_URL: http://meddiscover-ollama:11434
+      LLM_MODEL: meddiscover-qwen:0.5b
+      LLM_CONTEXT: 4096
+      EMBEDDING_MODEL: meddiscover-nomic:v1.5
+      TRADITIONAL_ONLY: "true"
+      SOURCES_PER_ANSWER: 2
+      MAX_ANSWER_TOKENS: 400
+      CACHED_ANSWERS: 100
+      ANSWERS_PER_MINUTE: 4
       UI_LANGUAGE: en
       LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
       LANGSMITH_PROJECT: rag-online
@@ -22,7 +28,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    networks: [default, proxy]
+    networks: [default, proxy, ollama]
 
   db:
     image: pgvector/pgvector:pg17
@@ -46,4 +52,7 @@ volumes:
 networks:
   proxy:
     name: launchpad_edge
+    external: true
+  ollama:
+    name: launchpad_ai
     external: true

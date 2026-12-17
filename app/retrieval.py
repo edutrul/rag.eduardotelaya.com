@@ -8,15 +8,7 @@ from psycopg.rows import class_row
 from pydantic import BaseModel
 
 from app.db import connect
-from app.llm import embeddings
-
-# Qwen3 Embedding expects an instruction before queries, but not before documents.
-QUERY_INSTRUCTION = (
-    "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:"
-)
-
-# Relevant chunks usually score above 0.5, and unrelated ones below 0.3.
-MIN_SIMILARITY = 0.4
+from app.llm import embedding_profile, embeddings
 
 # Cosine distance (<=>) goes from 0 (same direction) to 2 (opposite).
 # There is no vector index, so PostgreSQL compares the query with every chunk.
@@ -63,8 +55,8 @@ def search_blogs(
     if strategy == "semantic":
         sql = SEMANTIC_SQL
         params = {
-            "vector": Vector(embeddings.embed_query(QUERY_INSTRUCTION + query)),
-            "min_similarity": MIN_SIMILARITY,
+            "vector": Vector(embeddings.embed_query(embedding_profile.query_prefix + query)),
+            "min_similarity": embedding_profile.min_similarity,
         }
     else:
         sql = LEXICAL_SQL

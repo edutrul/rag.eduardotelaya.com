@@ -25,6 +25,11 @@ class Settings:
     embedding_model: str = os.getenv("EMBEDDING_MODEL", "qwen3-embedding:0.6b")
     blog_origin: str = os.getenv("BLOG_ORIGIN", "https://eduardotelaya.com")
     answers_per_minute: int = int(os.getenv("ANSWERS_PER_MINUTE", "30"))
+    # The online demo runs a much smaller model, so it needs shorter prompts and fewer modes.
+    traditional_only: bool = os.getenv("TRADITIONAL_ONLY", "false") == "true"
+    sources_per_answer: int = int(os.getenv("SOURCES_PER_ANSWER", "5"))
+    max_answer_tokens: int = int(os.getenv("MAX_ANSWER_TOKENS", "-1"))  # -1 means no limit.
+    cached_answers: int = int(os.getenv("CACHED_ANSWERS", "0"))
     ui_language: str = os.getenv("UI_LANGUAGE", "es")
 
 
