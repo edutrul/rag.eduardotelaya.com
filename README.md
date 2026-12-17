@@ -113,6 +113,16 @@ This opens LangGraph Studio with the four graphs in `langgraph.json`, where each
 runs. Use Chrome and sign in to LangSmith. Every run, from Studio or from the demo page, also saves
 its trace in the `rag` project of LangSmith.
 
+## See the vector search in DBeaver
+
+```bash
+uv run python -m demo "¿Cómo configuro Apache Solr con DDEV?"
+```
+
+This saves the question's vector in `demo.question` and opens `demo/classic_rag.sql`, which ranks the
+chunks by cosine distance. It is for macOS and needs a DBeaver connection named `RAG blog`: host
+`localhost`, port `55433`, and the database, user and password in `compose.yaml`.
+
 ## Change the database
 
 Edit `app/persistence/models.py`, let Alembic propose the migration, and review it before applying:
