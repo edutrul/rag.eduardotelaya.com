@@ -29,26 +29,27 @@
   "steps": [
     {
       "id": "in_start",
-      "label": "¿Pruebas automáticas?",
-      "kind": "start",
-      "detail": "La pregunta completa: ¿Cómo hago pruebas automáticas en Drupal?"
+      "label": "Pregunta",
+      "note": "¿Cómo hago pruebas automáticas en Drupal?"
     },
     {
       "id": "in_search",
       "label": "Buscar",
-      "note": "5 fragmentos, el mejor con 0,656",
+      "note": "Configure PHPUnit 0,656 First Functional Test 0,634 …",
+      "detail": "Los cinco fragmentos: Configure PHPUnit and test types in Drupal 0,656; How to Write Your First Functional Test in Drupal 10 0,634; How to Write Your First Functional Test in Drupal 10, sección Run the Test 0,611; Drupal AI Production Workflows with Skills 0,590; I stopped using AI as a chatbot. Here's the system I built instead 0,577.",
       "source": "app/workflow/nodes/retrieve.py"
     },
     {
       "id": "in_write",
       "label": "Generar",
-      "note": "Pasos con dos artículos citados",
+      "note": "1. Configura PHPUnit con DDEV [1]  2. Crea los archivos de prueba…",
+      "detail": "La respuesta, resumida: 1. Configura PHPUnit en Drupal con DDEV [1]. 2. Crea la estructura de archivos. 3. Ejecuta las pruebas con phpunit [2]. Los números son enlaces: [1] Configure PHPUnit and test types in Drupal; [2] How to Write Your First Functional Test in Drupal 10.",
       "source": "app/workflow/nodes/generate.py"
     },
     {
       "id": "in_judge",
       "label": "Juez: aprobada",
-      "note": "Las fuentes respaldan los pasos",
+      "note": "“Las fuentes respaldan los pasos…”",
       "detail": "Otra llamada a qwen3:8b compara la respuesta con las fuentes. Si encuentra un error, pide corregirla, hasta 3 veces.",
       "source": "app/services/judge.py"
     },
@@ -59,14 +60,13 @@
     },
     {
       "id": "out_start",
-      "label": "¿Capital de Australia?",
-      "kind": "start"
+      "label": "Pregunta",
+      "note": "¿Cuál es la capital de Australia?"
     },
     {
       "id": "out_search",
       "label": "Buscar",
-      "note": "0 fragmentos: ninguno llega a 0,4",
-      "detail": "El parecido mínimo es 0,4. Ningún fragmento del blog lo alcanza.",
+      "note": "0 fragmentos: ninguno llega al mínimo, 0,4",
       "source": "app/services/retrieval.py"
     },
     {
@@ -77,8 +77,9 @@
     },
     {
       "id": "out_end",
-      "label": "“No encontré información”",
-      "kind": "end"
+      "label": "Respuesta",
+      "note": "“No encontré información sobre eso en el blog.”",
+      "detail": "El modelo seguramente sabe la capital, pero el RAG solo responde con lo que está en el blog."
     }
   ],
   "edges": [

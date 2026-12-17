@@ -2,53 +2,84 @@
   "type": "workflow",
   "direction": "right",
   "title": "RAG clásico: ejemplo",
-  "description": "¿Cómo hago pruebas automáticas en Drupal? Datos de una ejecución real.",
+  "description": "Datos de una ejecución real con los 57 artículos del blog.",
   "steps": [
     {
       "id": "start",
-      "label": "¿Pruebas automáticas?",
-      "kind": "start",
-      "detail": "La pregunta completa: ¿Cómo hago pruebas automáticas en Drupal?"
+      "label": "Pregunta",
+      "note": "¿Cómo hago pruebas automáticas en Drupal?"
     },
     {
       "id": "embed",
       "label": "Vectorizar",
-      "note": "[0.018, -0.004, -0.006, …]",
-      "detail": "El mismo modelo que se usó con los artículos: qwen3-embedding:0.6b. Son 1024 números.",
+      "note": "[0.018, -0.004, -0.006, …] 1024 números",
+      "detail": "Modelo: qwen3-embedding:0.6b, multilingüe. Es el mismo que se usó con los artículos.",
       "source": "app/services/retrieval.py"
-    },
-    {
-      "id": "posts",
-      "label": "Blog: 57 artículos",
-      "kind": "start",
-      "detail": "Se prepara una sola vez, antes de las preguntas: los artículos se cortan en 292 fragmentos, cada uno se vectoriza con el mismo modelo y se guarda en PostgreSQL con pgvector."
     },
     {
       "id": "search",
       "label": "Buscar",
-      "note": "El mejor: PHPUnit, con 0,656",
-      "detail": "Los cinco fragmentos: Configure PHPUnit 0,656; First Functional Test 0,634 y 0,611; Drupal AI Workflows 0,590; I stopped using AI as a chatbot 0,577. El mínimo para entrar es 0,4.",
+      "note": "Compara con 292 fragmentos y elige los 5 más cercanos",
+      "detail": "Los 57 artículos se cortaron antes, una sola vez, en 292 fragmentos. Cada uno tiene su vector en PostgreSQL con pgvector. El parecido mínimo para entrar es 0,4.",
       "source": "app/workflow/nodes/retrieve.py"
+    },
+    {
+      "id": "f2",
+      "label": "2. First Functional Test…",
+      "note": "0,634 · citado como [2]",
+      "detail": "How to Write Your First Functional Test in Drupal 10"
+    },
+    {
+      "id": "f3",
+      "label": "3. First Functional Test…",
+      "note": "0,611 · otra sección",
+      "detail": "How to Write Your First Functional Test in Drupal 10, sección Run the Test"
+    },
+    {
+      "id": "f4",
+      "label": "4. Drupal AI Workflows…",
+      "note": "0,590 · no lo citó",
+      "detail": "Drupal AI Production Workflows with Skills"
+    },
+    {
+      "id": "f5",
+      "label": "5. I stopped using AI…",
+      "note": "0,577 · no lo citó",
+      "detail": "I stopped using AI as a chatbot. Here's the system I built instead"
+    },
+    {
+      "id": "f1",
+      "label": "1. Configure PHPUnit…",
+      "note": "0,656 · citado como [1]",
+      "detail": "Configure PHPUnit and test types in Drupal"
     },
     {
       "id": "generate",
       "label": "Generar",
       "note": "qwen3:8b lee la pregunta y los 5 fragmentos",
-      "detail": "La instrucción es usar solo esas fuentes y citarlas. De los cinco fragmentos, citó dos artículos.",
+      "detail": "La instrucción es usar solo esas fuentes y citarlas. No citó los dos fragmentos que no ayudaban.",
       "source": "app/workflow/nodes/generate.py"
     },
     {
       "id": "end",
-      "label": "Pasos y 2 enlaces",
-      "kind": "end",
-      "detail": "La respuesta empieza así: “Configura PHPUnit en Drupal con DDEV [1]”."
+      "label": "Respuesta",
+      "note": "1. Configura PHPUnit con DDEV [1]  2. Crea los archivos de prueba…",
+      "detail": "La respuesta, resumida: 1. Configura PHPUnit en Drupal con DDEV [1]. 2. Crea la estructura de archivos. 3. Ejecuta las pruebas con phpunit [2]. Los números son enlaces: [1] Configure PHPUnit and test types in Drupal; [2] How to Write Your First Functional Test in Drupal 10."
     }
   ],
   "edges": [
     "start -> embed",
-    "embed -> search: vector",
-    "posts -> search: 292 fragmentos",
-    "search -> generate: los 5 mejores",
+    "embed -> search",
+    "search -> f2",
+    "search -> f3",
+    "search -> f4",
+    "search -> f5",
+    "search -> f1",
+    "f2 -> generate",
+    "f3 -> generate",
+    "f4 -> generate",
+    "f5 -> generate",
+    "f1 -> generate",
     "generate -> end"
   ]
 }
