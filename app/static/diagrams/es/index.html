@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diagramas RAG</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { display: flex; flex-direction: column; height: 100dvh; margin: 0; font: 600 1.0625rem/1.3 system-ui, sans-serif; }
+    nav { display: flex; gap: 0.5rem; padding: 0.6rem 1rem; overflow-x: auto; border-bottom: 1px solid #e4e4e4; }
+    a { padding: 0.5rem 1rem; border-radius: 0.5rem; color: #1a1a1a; text-decoration: none; white-space: nowrap; }
+    a:hover { background: #f1f1f1; }
+    a[aria-current] { background: #b3161b; color: #fff; }
+    a:focus-visible { outline: 2px solid #0b57d0; outline-offset: 2px; }
+    iframe { flex: 1; width: 100%; border: 0; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Diagramas">
+    <a href="#classic">1. RAG clásico</a>
+    <a href="#agentic">2. RAG agéntico</a>
+    <a href="#strategies">3. RAG adaptativo</a>
+    <a href="#judge">4. RAG con juez</a>
+    <a href="#architecture">5. Arquitectura</a>
+  </nav>
+  <iframe title="Diagrama"></iframe>
+  <script>
+    const links = [...document.querySelectorAll("nav a")];
+    const frame = document.querySelector("iframe");
+
+    function show() {
+      const link = links.find((item) => item.hash === location.hash) ?? links[0];
+      links.forEach((item) => item === link ? item.setAttribute("aria-current", "page") : item.removeAttribute("aria-current"));
+      // Replace, so the Back button leaves the menu in one step per diagram.
+      frame.contentWindow.location.replace(`${link.hash.slice(1)}.html`);
+    }
+
+    function onKey(event) {
+      if (event.target.matches("input, textarea") || event.metaKey || event.ctrlKey || event.altKey) return;
+      const link = links[event.key - 1];
+      if (link) location.hash = link.hash;
+    }
+
+    // Keys pressed inside a diagram do not reach this page.
+    frame.addEventListener("load", () => frame.contentWindow.addEventListener("keydown", onKey));
+    addEventListener("keydown", onKey);
+    addEventListener("hashchange", show);
+    show();
+  </script>
+</body>
+</html>
