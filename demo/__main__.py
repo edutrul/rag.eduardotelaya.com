@@ -1,11 +1,11 @@
 """Show the vector search in DBeaver: uv run python -m demo "your question"
 
-SQL can't turn text into a vector, so this saves the question's vector in demo.question first.
+SQL can't turn text into a vector, so this saves the question's vector in demo.question.
+Then run classic_rag.sql in DBeaver.
 """
 
 import subprocess
 import sys
-from pathlib import Path
 
 from sqlalchemy import text
 
@@ -14,7 +14,6 @@ from app.persistence.database import engine
 from app.services.llm import embeddings
 
 QUESTION = "¿Cómo configuro Apache Solr con DDEV?"
-SQL_FILE = Path(__file__).with_name("classic_rag.sql")
 
 
 def save_question(question: str) -> None:
@@ -31,17 +30,7 @@ def save_question(question: str) -> None:
         )
 
 
-def open_dbeaver() -> None:
-    connection = "name=RAG blog|create=false|connect=true"  # The README explains how to create it.
-    subprocess.Popen(
-        ["/Applications/DBeaver.app/Contents/MacOS/dbeaver", "-con", connection, "-f", SQL_FILE],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        start_new_session=True,
-    )
-
-
 question = " ".join(sys.argv[1:]) or QUESTION
 save_question(question)
-open_dbeaver()
+subprocess.run(["open", "-a", "DBeaver"], check=True)
 print(f"Pregunta guardada: {question}")

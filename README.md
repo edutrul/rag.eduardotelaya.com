@@ -119,9 +119,10 @@ its trace in the `rag` project of LangSmith.
 uv run python -m demo "¿Cómo configuro Apache Solr con DDEV?"
 ```
 
-This saves the question's vector in `demo.question` and opens `demo/classic_rag.sql`, which ranks the
-chunks by cosine distance. It is for macOS and needs a DBeaver connection named `RAG blog`: host
-`localhost`, port `55433`, and the database, user and password in `compose.yaml`.
+This saves the question's vector in `demo.question` and brings DBeaver to the front (macOS only).
+The first time, connect DBeaver to `localhost`, port `55433`, with the database, user and password in
+`compose.yaml`, and paste `demo/classic_rag.sql` into a new script of that connection. It ranks the
+chunks by cosine distance, so run it again after each question.
 
 ## Change the database
 
