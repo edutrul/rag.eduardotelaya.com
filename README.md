@@ -17,8 +17,25 @@ See [SPEC.md](SPEC.md) for the architecture and API. Work is tracked in
 
 ## Strategies
 
-**Adaptive RAG** lets a router choose: Traditional RAG always searches once, and Agentic RAG lets the
-model search again until it can answer.
+**Traditional RAG** follows a fixed path and always searches once.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/classic-dark.svg">
+  <img alt="The question is embedded, PostgreSQL returns the five closest chunks, and the model writes an answer from them." src="docs/diagrams/classic-light.svg">
+</picture>
+
+[Open it full screen](https://rag.eduardotelaya.com/static/diagrams/classic.html)
+
+**Agentic RAG** lets the model choose the next step: search again, or answer.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/agentic-dark.svg">
+  <img alt="The agent decides whether it has enough to answer. If not, it calls the search tool, up to three rounds." src="docs/diagrams/agentic-light.svg">
+</picture>
+
+[Open it full screen](https://rag.eduardotelaya.com/static/diagrams/agentic.html)
+
+**Adaptive RAG** lets a router choose one of the two for each question.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/strategies-dark.svg">
@@ -38,7 +55,7 @@ model search again until it can answer.
 
 To change a diagram, edit its JSON in `docs/diagrams/` and render it with
 [Trazo](https://github.com/heidenber/trazo): `trazo make docs/diagrams/judge.json`. Its Export menu
-creates the SVG files.
+creates the SVG files. Spanish versions are in `docs/diagrams/es/`.
 
 ## Run locally
 

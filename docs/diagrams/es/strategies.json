@@ -1,0 +1,45 @@
+{
+  "type": "workflow",
+  "direction": "right",
+  "title": "RAG adaptativo",
+  "description": "Un router elige RAG clásico o agéntico para cada pregunta.",
+  "steps": [
+    {
+      "id": "start",
+      "label": "Pregunta",
+      "kind": "start"
+    },
+    {
+      "id": "route",
+      "label": "¿Un tema o varios?",
+      "kind": "decision",
+      "source": "app/workflow/nodes/strategy.py"
+    },
+    {
+      "id": "classic",
+      "label": "RAG clásico",
+      "note": "Buscar una vez y generar",
+      "kind": "subprocess",
+      "source": "app/workflow/graphs/traditional.py"
+    },
+    {
+      "id": "agentic",
+      "label": "RAG agéntico",
+      "note": "El modelo decide qué buscar",
+      "kind": "subprocess",
+      "source": "app/workflow/graphs/agentic.py"
+    },
+    {
+      "id": "end",
+      "label": "Respuesta con enlaces",
+      "kind": "end"
+    }
+  ],
+  "edges": [
+    "start -> route",
+    "route -> classic: uno",
+    "route -> agentic: varios",
+    "classic -> end",
+    "agentic -> end"
+  ]
+}

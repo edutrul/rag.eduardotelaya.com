@@ -1,0 +1,56 @@
+{
+  "type": "workflow",
+  "direction": "right",
+  "title": "RAG con juez",
+  "description": "Otra llamada al modelo revisa la respuesta antes de mostrarla.",
+  "steps": [
+    {
+      "id": "start",
+      "label": "Pregunta",
+      "kind": "start"
+    },
+    {
+      "id": "retrieve",
+      "label": "Buscar",
+      "source": "app/workflow/nodes/retrieve.py"
+    },
+    {
+      "id": "generate",
+      "label": "Generar",
+      "source": "app/workflow/nodes/generate.py"
+    },
+    {
+      "id": "evaluate",
+      "label": "Veredicto del juez",
+      "kind": "decision",
+      "source": "app/workflow/nodes/evaluate.py"
+    },
+    {
+      "id": "regenerate",
+      "label": "Corregir",
+      "note": "Con sus comentarios, hasta 3 veces",
+      "source": "app/workflow/nodes/generate.py"
+    },
+    {
+      "id": "refuse",
+      "label": "Rechazar",
+      "note": "No está en el blog",
+      "source": "app/workflow/nodes/evaluate.py"
+    },
+    {
+      "id": "end",
+      "label": "Resultado",
+      "kind": "end"
+    }
+  ],
+  "edges": [
+    "start -> retrieve",
+    "retrieve -> generate",
+    "generate -> evaluate",
+    "evaluate -> end: aprobada",
+    "evaluate -> regenerate: reintentar",
+    "regenerate -> evaluate",
+    "evaluate -> refuse: sin evidencia",
+    "refuse -> end"
+  ]
+}

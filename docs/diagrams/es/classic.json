@@ -1,0 +1,42 @@
+{
+  "type": "workflow",
+  "direction": "right",
+  "title": "RAG clásico",
+  "description": "El camino es fijo: buscar una vez y redactar la respuesta.",
+  "steps": [
+    {
+      "id": "start",
+      "label": "Pregunta",
+      "kind": "start"
+    },
+    {
+      "id": "embed",
+      "label": "Vectorizar",
+      "note": "El significado pasa a ser un vector",
+      "source": "app/services/retrieval.py"
+    },
+    {
+      "id": "search",
+      "label": "Buscar una vez",
+      "note": "Los 5 fragmentos más cercanos",
+      "source": "app/workflow/nodes/retrieve.py"
+    },
+    {
+      "id": "generate",
+      "label": "Generar",
+      "note": "Redactar solo con esas fuentes",
+      "source": "app/workflow/nodes/generate.py"
+    },
+    {
+      "id": "end",
+      "label": "Respuesta con enlaces",
+      "kind": "end"
+    }
+  ],
+  "edges": [
+    "start -> embed",
+    "embed -> search: vector",
+    "search -> generate: fragmentos",
+    "generate -> end"
+  ]
+}

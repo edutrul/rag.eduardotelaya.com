@@ -1,0 +1,42 @@
+{
+  "type": "workflow",
+  "title": "Agentic RAG",
+  "description": "The model chooses the next step: search again, or answer.",
+  "steps": [
+    {
+      "id": "start",
+      "label": "Question",
+      "kind": "start"
+    },
+    {
+      "id": "agent",
+      "label": "Agent",
+      "note": "Qwen reads the question and the results",
+      "source": "app/workflow/nodes/agent.py"
+    },
+    {
+      "id": "enough",
+      "label": "Enough to answer?",
+      "kind": "decision",
+      "source": "app/workflow/nodes/agent.py"
+    },
+    {
+      "id": "tools",
+      "label": "Search tool",
+      "note": "One or more searches, up to 3 rounds",
+      "source": "app/tools/search.py"
+    },
+    {
+      "id": "end",
+      "label": "Answer with sources",
+      "kind": "end"
+    }
+  ],
+  "edges": [
+    "start -> agent",
+    "agent -> enough",
+    "enough -> tools: no",
+    "tools -> agent: new results",
+    "enough -> end: yes"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "type": "workflow",
+  "title": "Traditional RAG",
+  "description": "The path is fixed: search once, then write the answer.",
+  "steps": [
+    {
+      "id": "start",
+      "label": "Question",
+      "kind": "start"
+    },
+    {
+      "id": "embed",
+      "label": "Embed the question",
+      "note": "Turn its meaning into a vector",
+      "source": "app/services/retrieval.py"
+    },
+    {
+      "id": "search",
+      "label": "Search once",
+      "note": "The 5 closest chunks in PostgreSQL",
+      "source": "app/workflow/nodes/retrieve.py"
+    },
+    {
+      "id": "generate",
+      "label": "Generate",
+      "note": "Write only from those sources",
+      "source": "app/workflow/nodes/generate.py"
+    },
+    {
+      "id": "end",
+      "label": "Answer with sources",
+      "kind": "end"
+    }
+  ],
+  "edges": [
+    "start -> embed",
+    "embed -> search: vector",
+    "search -> generate: chunks",
+    "generate -> end"
+  ]
+}
