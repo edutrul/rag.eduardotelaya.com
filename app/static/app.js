@@ -4,6 +4,10 @@ const TEXT = {
     subtitle: "Respuestas basadas en los artículos de eduardotelaya.com",
     smallModel: "Esta demo usa un modelo muy pequeño: revisa los artículos para confirmar.",
     mode: "Estrategia",
+    traditional: "RAG clásico",
+    agentic: "RAG agéntico",
+    evaluated: "RAG con juez",
+    adaptive: "RAG adaptativo",
     ask: "Preguntar",
     placeholder: "Escribe tu pregunta…",
     working: "Buscando y respondiendo…",
@@ -24,6 +28,10 @@ const TEXT = {
     subtitle: "Answers based on the posts at eduardotelaya.com",
     smallModel: "This demo runs a very small model, so check the posts to confirm.",
     mode: "Strategy",
+    traditional: "Traditional RAG",
+    agentic: "Agentic RAG",
+    evaluated: "RAG + Judge",
+    adaptive: "Adaptive RAG",
     ask: "Ask",
     placeholder: "Type your question…",
     working: "Searching and answering…",
@@ -87,7 +95,7 @@ function renderReference({ title, url }) {
 
 function renderAnswer(card, label, seconds, result) {
   const { answer, references, searches, strategy, evaluation, regenerations } = result;
-  const mode = strategy ? `${label} → ${strategy}` : label;
+  const mode = strategy ? `${label} → ${TEXT[strategy]}` : label;
   card.replaceChildren(element("p", "meta", `${mode} · ${seconds} s`), renderMarkdown(answer));
   if (references.length) {
     card.append(renderList(TEXT.sources, references.map(renderReference)));
