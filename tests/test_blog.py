@@ -31,6 +31,14 @@ def test_permalink_overrides_the_generated_url(tmp_path):
     assert parse_post(path).url == "https://eduardotelaya.com/hola/"
 
 
+def test_top_heading_replaces_the_front_matter_title(tmp_path):
+    path = tmp_path / "2026-01-02-hola-rag.md"
+    path.write_text(POST.replace("</div>\n", "</div>\n\n## Sección\n"), encoding="utf-8")
+    assert parse_post(path).title == "Hola RAG"
+    path.write_text("---\ntitle: TEST\nlanguage: es\ncategories: [arte]\n---\n\n# Hola\n\nTexto")
+    assert parse_post(path).title == "Hola"
+
+
 def test_each_heading_starts_a_chunk():
     chunks = chunk_by_heading("Intro\n\n## Uno:\nA\n\n## Dos\nB")
     assert [(c.section, c.content) for c in chunks] == [("", "Intro"), ("Uno", "A"), ("Dos", "B")]
