@@ -1,85 +1,107 @@
 {
-  "type": "workflow",
+  "type": "architecture",
   "direction": "right",
   "title": "RAG clásico: ejemplo",
   "description": "Datos de una ejecución real con los 57 artículos del blog.",
-  "steps": [
+  "nodes": [
     {
       "id": "start",
       "label": "Pregunta",
+      "kind": "user",
       "note": "¿Cómo hago pruebas automáticas en Drupal?"
     },
     {
       "id": "embed",
       "label": "Vectorizar",
-      "note": "[0.018, -0.004, -0.006, …] 1024 números",
-      "detail": "Modelo: qwen3-embedding:0.6b, multilingüe. Es el mismo que se usó con los artículos.",
+      "kind": "function",
+      "note": "[0.018, -0.004, -0.006, …] 1024 números, con qwen3-embedding",
       "source": "app/services/retrieval.py"
     },
     {
       "id": "search",
-      "label": "Buscar",
-      "note": "Compara con 292 fragmentos y elige los 5 más cercanos",
-      "detail": "Los 57 artículos se cortaron antes, una sola vez, en 292 fragmentos. Cada uno tiene su vector en PostgreSQL con pgvector. El parecido mínimo para entrar es 0,4.",
+      "label": "Comparar",
+      "kind": "database",
+      "note": "Con 292 fragmentos del blog, por similitud de coseno",
       "source": "app/workflow/nodes/retrieve.py"
     },
     {
-      "id": "f2",
+      "id": "f1",
       "label": "2. First Functional Test…",
-      "note": "0,634 · citado como [2]",
-      "detail": "How to Write Your First Functional Test in Drupal 10"
+      "kind": "storage",
+      "note": "0,634 · citado como [2]"
+    },
+    {
+      "id": "f2",
+      "label": "3. First Functional Test…",
+      "kind": "storage",
+      "note": "0,611 · otra sección"
     },
     {
       "id": "f3",
-      "label": "3. First Functional Test…",
-      "note": "0,611 · otra sección",
-      "detail": "How to Write Your First Functional Test in Drupal 10, sección Run the Test"
+      "label": "1. Configure PHPUnit…",
+      "kind": "storage",
+      "note": "0,656 · citado como [1]"
     },
     {
       "id": "f4",
       "label": "4. Drupal AI Workflows…",
-      "note": "0,590 · no lo citó",
-      "detail": "Drupal AI Production Workflows with Skills"
+      "kind": "storage",
+      "note": "0,590 · no lo citó"
     },
     {
       "id": "f5",
       "label": "5. I stopped using AI…",
-      "note": "0,577 · no lo citó",
-      "detail": "I stopped using AI as a chatbot. Here's the system I built instead"
-    },
-    {
-      "id": "f1",
-      "label": "1. Configure PHPUnit…",
-      "note": "0,656 · citado como [1]",
-      "detail": "Configure PHPUnit and test types in Drupal"
+      "kind": "storage",
+      "note": "0,577 · no lo citó"
     },
     {
       "id": "generate",
-      "label": "Generar",
+      "label": "Redactar",
+      "kind": "service",
       "note": "qwen3:8b lee la pregunta y los 5 fragmentos",
-      "detail": "La instrucción es usar solo esas fuentes y citarlas. No citó los dos fragmentos que no ayudaban.",
       "source": "app/workflow/nodes/generate.py"
     },
     {
       "id": "end",
       "label": "Respuesta",
-      "note": "1. Configura PHPUnit con DDEV [1]  2. Crea los archivos de prueba…",
-      "detail": "La respuesta, resumida: 1. Configura PHPUnit en Drupal con DDEV [1]. 2. Crea la estructura de archivos. 3. Ejecuta las pruebas con phpunit [2]. Los números son enlaces: [1] Configure PHPUnit and test types in Drupal; [2] How to Write Your First Functional Test in Drupal 10."
+      "kind": "client",
+      "note": "1. Configura PHPUnit con DDEV [1] 2. Crea los archivos de prueba… 3. Ejecuta las pruebas con phpunit [2]. Los números son enlaces: [1] Configure PHPUnit and test types in Drupal; [2] How to Write Your First Functional Test in Drupal 10."
+    }
+  ],
+  "groups": [
+    {
+      "id": "g1",
+      "label": "1. Buscar",
+      "children": [
+        "embed",
+        "search"
+      ]
+    },
+    {
+      "id": "g2",
+      "label": "2. Los 5 más cercanos",
+      "children": [
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "f5"
+      ]
+    },
+    {
+      "id": "g3",
+      "label": "3. Responder",
+      "children": [
+        "generate",
+        "end"
+      ]
     }
   ],
   "edges": [
     "start -> embed",
-    "embed -> search",
-    "search -> f2",
-    "search -> f3",
-    "search -> f4",
-    "search -> f5",
-    "search -> f1",
-    "f2 -> generate",
-    "f3 -> generate",
-    "f4 -> generate",
-    "f5 -> generate",
-    "f1 -> generate",
+    "embed -> search: vector",
+    "search -> g2",
+    "g2 -> generate",
     "generate -> end"
   ]
 }

@@ -77,12 +77,28 @@
   ],
   "groups": [
     {
+      "id": "prepare",
+      "label": "Preparar el blog",
+      "children": [
+        "posts",
+        "ingestion"
+      ]
+    },
+    {
       "id": "app",
       "label": "Aplicación",
       "children": [
         "api",
         "workflows",
         "services"
+      ]
+    },
+    {
+      "id": "data",
+      "label": "Modelos y datos",
+      "children": [
+        "ollama",
+        "db"
       ]
     }
   ],
